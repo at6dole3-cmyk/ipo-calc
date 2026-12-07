@@ -525,10 +525,11 @@ button.ev:hover{filter:brightness(1.15)}
   .wk-day-h{border-bottom:0;margin:0;padding:1px 0 0;flex:0 0 42px;flex-direction:column;align-items:flex-start;gap:0}
   .wk-day-h b{font-size:11.5px}
   .wk-day-h span{font-size:10px}
-  .wk-day-b{flex:1;flex-direction:row;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+  .wk-day-b{flex:1;flex-direction:row;flex-wrap:wrap;gap:4px;justify-content:flex-start}
   .wk-legend{gap:4px 10px;font-size:10px}
   .month-wrap{padding:14px 0 36px}
   .month-card{padding:13px 11px}
+  .tab{letter-spacing:-.2px}
   .month-head h2{font-size:15.5px}
   .month-legend{font-size:10px;gap:3px 8px}
   .mc-head,.mc-grid{gap:2px}
@@ -542,4 +543,14 @@ button.ev:hover{filter:brightness(1.15)}
   .guide h3{font-size:13.5px}
   .tl-steps li{padding:10px 12px 10px 40px}
   .guide-table{font-size:12px}
+}
+
+@media(max-width:430px){
+  .tab{font-size:12px;padding:8px 1px}
+  .brand-text strong{font-size:13px;letter-spacing:-.3px}
+  .mc-cell,.mc-cell.is-empty{min-height:46px;padding:2px}
+  .mc-dots{gap:1px}
+  .month-legend{font-size:9.5px;gap:2px 7px}
+  .month-legend .lg{width:6px;height:6px}
+  .ml-ev .ev{font-size:10.5px}
 }
