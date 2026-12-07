@@ -183,6 +183,9 @@
       ? "(정확 " + (Math.round(alloc.propExact * 100) / 100) + "주 · 절사 " + alloc.propFloor + "주)"
       : "";
     $("r1-total").textContent = C.shares(alloc.totalRounded);
+    $("r1-total-note").textContent = shares > 0 && Math.abs(alloc.totalExact - alloc.totalRounded) > 0.004
+      ? "(정확 " + (Math.round(alloc.totalExact * 100) / 100) + "주)"
+      : "";
     $("r1-alloc-amount").textContent = fmtInt(alloc.allocCost) + "원";
     $("r1-refund").textContent = fmtInt(alloc.refund) + "원";
 
