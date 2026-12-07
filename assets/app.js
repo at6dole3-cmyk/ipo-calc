@@ -287,6 +287,116 @@
     syncStockBadges();
   }
 
+  /* 월간 달력: 점 대신 「청약 기간 가로 막대」와 「상장 종목」을 종목명으로 그린다 */
+  function addDays(dt, n) { return new Date(dt.getTime() + n * WEEK_MS); }
+
+  /* 주말을 낀 청약은 금요일 칸에서 끊고 월요일 칸에서 다시 잇는다 (토·일에는 청약이 없다) */
+  function weekdayClip(sdt, edt) {
+    var s = new Date(sdt.getTime()), e = new Date(edt.getTime());
+    while (s <= e && (s.getUTCDay() === 0 || s.getUTCDay() === 6)) s = addDays(s, 1);
+    while (e >= s && (e.getUTCDay() === 0 || e.getUTCDay() === 6)) e = addDays(e, -1);
+    return s <= e ? { s: s, e: e } : null;
+  }
+
+  function monthItems() {
+    var periods = {}, out = [];
+    ((window.IPO_INFO && window.IPO_INFO.calendar) || []).forEach(function (ev) {
+      if (!ev || !ev.date) return;
+      if (ev.kind === "청약시작" || ev.kind === "청약마감") {
+        var p = periods[ev.name];
+        if (!p) p = periods[ev.name] = { name: ev.name, id: ev.id || null, start: null, end: null };
+        if (!p.id && ev.id) p.id = ev.id;
+        if (ev.kind === "청약시작" && (!p.start || ev.date < p.start)) p.start = ev.date;
+        if (ev.kind === "청약마감" && (!p.end || ev.date > p.end)) p.end = ev.date;
+      } else if (ev.kind === "상장") {
+        out.push({ type: "list", name: ev.name, id: ev.id || null, start: ev.date, end: ev.date, note: ev.note || "" });
+      }
+    });
+    Object.keys(periods).forEach(function (k) {
+      var p = periods[k], a = p.start || p.end, b = p.end || p.start;
+      if (!a || !b) return;
+      out.push({ type: "sub", name: p.name, id: p.id, start: a < b ? a : b, end: a < b ? b : a, note: "" });
+    });
+    out.sort(function (a, b) {
+      if (a.start !== b.start) return a.start < b.start ? -1 : 1;
+      if (a.type !== b.type) return a.type === "sub" ? -1 : 1;
+      return a.end < b.end ? -1 : a.end > b.end ? 1 : 0;
+    });
+    return out;
+  }
+
+  function monthWeekHTML(ws, m, items, todayIso) {
+    var we = addDays(ws, 6), wsIso = isoOf(ws), weIso = isoOf(we);
+    var segs = [];
+    items.forEach(function (it) {
+      if (it.end < wsIso || it.start > weIso) return;
+      var rawS = parseISO(it.start < wsIso ? wsIso : it.start);
+      var rawE = parseISO(it.end > weIso ? weIso : it.end);
+      var clip = (it.type === "sub" ? weekdayClip(rawS, rawE) : null) || { s: rawS, e: rawE };
+      segs.push({
+        item: it,
+        colStart: clip.s.getUTCDay(),
+        colEnd: clip.e.getUTCDay(),
+        contL: it.start < wsIso,
+        contR: it.end > weIso
+      });
+    });
+    segs.sort(function (a, b) {
+      if (a.colStart !== b.colStart) return a.colStart - b.colStart;
+      if (a.item.type !== b.item.type) return a.item.type === "sub" ? -1 : 1;
+      return (b.colEnd - b.colStart) - (a.colEnd - a.colStart);
+    });
+    var lanes = [];
+    segs.forEach(function (sg) {
+      var i = 0;
+      for (; i < lanes.length; i++) {
+        var busy = lanes[i].some(function (r) {
+          return !(sg.colEnd < r.colStart || sg.colStart > r.colEnd);
+        });
+        if (!busy) break;
+      }
+      if (!lanes[i]) lanes[i] = [];
+      lanes[i].push(sg);
+      sg.lane = i;
+    });
+    var laneN = Math.max(lanes.length, 1);
+    var html = '<div class="mc-week" style="grid-template-rows:19px repeat(' + laneN + ',16px)">';
+    var i, dt, iso, isOut;
+
+    for (i = 0; i < 7; i++) {
+      dt = addDays(ws, i); iso = isoOf(dt);
+      isOut = dt.getUTCMonth() + 1 !== m;
+      html += '<div class="mc-col' + (isOut ? " is-out" : "") + (i === 0 ? " is-sun" : "") + (i === 6 ? " is-sat" : "") +
+        (iso === todayIso ? " is-today" : "") + '" style="grid-column:' + (i + 1) + ';grid-row:1/span ' + (laneN + 1) + '"></div>';
+    }
+    for (i = 0; i < 7; i++) {
+      dt = addDays(ws, i); iso = isoOf(dt);
+      isOut = dt.getUTCMonth() + 1 !== m;
+      html += '<button type="button" class="mc-dh' + (isOut ? " is-out" : "") + (i === 0 ? " is-sun" : "") + (i === 6 ? " is-sat" : "") +
+        (iso === todayIso ? " is-today" : "") + '" style="grid-column:' + (i + 1) + ';grid-row:1" data-day="' + iso + '" tabindex="-1">' + dt.getUTCDate() + '</button>';
+    }
+    segs.forEach(function (sg) {
+      var it = sg.item;
+      var style = ' style="grid-column:' + (sg.colStart + 1) + '/' + (sg.colEnd + 2) + ';grid-row:' + (sg.lane + 2) + '"';
+      if (it.type === "list") {
+        html += '<span class="mc-tag"' + style + ' title="' + esc(it.name + " 상장" + (it.note ? " · " + it.note : "")) + '">' +
+          '<em aria-hidden="true">▲</em>' + esc(it.name) + '</span>';
+        return;
+      }
+      var title = it.name + " 청약 " + mdShort(it.start) + "~" + mdShort(it.end);
+      var cls = "mc-bar" + (sg.contL ? " cont-l" : "") + (sg.contR ? " cont-r" : "");
+      var name = '<span class="mc-bar-n">' + esc(it.name) + '</span>';
+      if (it.id && findStock(it.id)) {
+        html += '<button type="button" class="' + cls + '"' + style + ' data-stock="' + esc(it.id) + '" data-day="' + it.start +
+          '" title="' + esc(title) + '">' + name + '</button>';
+      } else {
+        html += '<span class="' + cls + '"' + style + ' title="' + esc(title) + '">' + name + '</span>';
+      }
+    });
+    html += '</div>';
+    return html;
+  }
+
   function renderMonth() {
     var grid = $("month-grid");
     if (!grid) return;
@@ -295,33 +405,14 @@
     if (!ym) { grid.innerHTML = ""; return; }
     var y = +ym[1], m = +ym[2];
     var first = new Date(Date.UTC(y, m - 1, 1));
-    var lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    var lead = first.getUTCDay();
+    var last = new Date(Date.UTC(y, m, 0));
     var todayIso = isoOf(localToday());
-    var html = "", i, d;
-
-    for (i = 0; i < lead; i++) html += '<div class="mc-cell is-empty" aria-hidden="true"></div>';
-
-    for (d = 1; d <= lastDay; d++) {
-      var dt = new Date(Date.UTC(y, m - 1, d));
-      var iso = isoOf(dt);
-      var evs = EV_BY_DATE[iso] || [];
-      var dow = (lead + d - 1) % 7;
-      var cls = "mc-cell" + (dow === 0 ? " is-sun" : "") + (dow === 6 ? " is-sat" : "") +
-        (evs.length ? " has-ev" : "") + (iso === todayIso ? " is-today" : "");
-      if (!evs.length) {
-        html += '<div class="' + cls + '"><span class="mc-num">' + d + '</span></div>';
-        continue;
-      }
-      var dots = [], seen = {};
-      evs.forEach(function (ev) {
-        var k = (EV_KIND[ev.kind] || {}).dot || "d-etc";
-        if (!seen[k]) { seen[k] = true; dots.push('<i class="dot ' + k + '"></i>'); }
-      });
-      var more = dots.length > 4 ? '<i class="dot-more">+' + (dots.length - 4) + '</i>' : "";
-      html += '<button type="button" class="' + cls + '" data-day="' + iso + '" aria-label="' + mdOf(dt) + ' 일정 ' + evs.length + '건">' +
-        '<span class="mc-num">' + d + '</span><span class="mc-dots">' + dots.slice(0, 4).join("") + more + '</span>' +
-        (evs.length > 1 ? '<span class="mc-n">' + evs.length + '</span>' : '') + '</button>';
+    var items = monthItems();
+    var ws = addDays(first, -first.getUTCDay());
+    var endWeek = addDays(last, 6 - last.getUTCDay());
+    var html = "";
+    for (; ws <= endWeek; ws = addDays(ws, 7)) {
+      html += monthWeekHTML(ws, m, items, todayIso);
     }
     grid.innerHTML = html;
 
@@ -385,7 +476,12 @@
     var grid = $("month-grid");
     if (grid) {
       grid.addEventListener("click", function (e) {
-        var cell = e.target.closest(".mc-cell[data-day]");
+        var bar = e.target.closest(".mc-bar[data-stock]");
+        if (bar) {
+          pickStock(bar.getAttribute("data-stock"), bar.getAttribute("data-day"));
+          return;
+        }
+        var cell = e.target.closest(".mc-dh[data-day]");
         if (!cell) return;
         var row = $("day-" + cell.getAttribute("data-day"));
         if (!row) return;
