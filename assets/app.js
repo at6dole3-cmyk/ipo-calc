@@ -240,11 +240,13 @@
     var html = "";
     for (var i = 0; i < 5; i++) {
       var d = new Date(start.getTime() + i * WEEK_MS), iso = isoOf(d);
-      var evs = EV_BY_DATE[iso] || [];
+      var evs = (EV_BY_DATE[iso] || []).filter(function (ev) {
+        return ev.id && findStock(ev.id) && (ev.kind === "청약시작" || ev.kind === "청약마감");
+      });
       html += '<div class="wk-day' + (iso === todayIso ? " is-today" : "") + '">' +
         '<div class="wk-day-h"><b>' + days[i] + '</b><span>' + mdOf(d) + '</span></div>' +
         '<div class="wk-day-b">' +
-        (evs.length ? evs.map(evHTML).join("") : '<span class="wk-none">일정 없음</span>') +
+        (evs.length ? evs.map(evHTML).join("") : '<span class="wk-none">청약 없음</span>') +
         '</div></div>';
     }
     box.innerHTML = html;
