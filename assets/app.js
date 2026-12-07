@@ -360,7 +360,7 @@
       sg.lane = i;
     });
     var laneN = Math.max(lanes.length, 1);
-    var html = '<div class="mc-week" style="grid-template-rows:19px repeat(' + laneN + ',16px)">';
+    var html = '<div class="mc-week" style="grid-template-rows:19px repeat(' + laneN + ',var(--mc-lane,18px))">';
     var i, dt, iso, isOut;
 
     for (i = 0; i < 7; i++) {

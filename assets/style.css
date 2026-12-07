@@ -468,20 +468,20 @@ button.ev:hover{filter:brightness(1.15)}
 
 /* 달력: 한 주 = 7열 그리드, 청약은 두 칸을 잇는 가로 막대 */
 .mc-grid{display:block}
-.mc-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 4px}
+.mc-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 4px;--mc-lane:18px}
 .mc-week + .mc-week{margin-top:4px}
 .mc-col{background:#fbfcfe;border:1px solid #eef2f9;border-radius:9px;pointer-events:none}
 .mc-col.is-out{background:#fafbfe;border-color:#f5f8fd}
 .mc-col.is-today{background:#f4f8ff;border-color:#2f6bff;box-shadow:inset 0 0 0 1px #2f6bff}
-.mc-dh{display:flex;align-items:center;justify-content:flex-start;min-width:0;margin:0;padding:1px 0 0 5px;border:0;border-radius:6px;background:none;font-family:inherit;font-size:11.5px;font-weight:800;line-height:1;color:var(--body);text-align:left;cursor:pointer}
+.mc-dh{display:flex;align-items:center;justify-content:flex-start;min-width:0;margin:0;padding:1px 0 0 5px;border:0;border-radius:6px;background:none;font-family:inherit;font-size:12px;font-weight:800;line-height:1;color:var(--body);text-align:left;cursor:pointer}
 .mc-dh:hover{background:rgba(47,107,255,.08)}
 .mc-dh.is-sun{color:#d05a4a}
 .mc-dh.is-sat{color:#2f6bff}
 .mc-dh.is-out{color:#bcc9da}
 .mc-dh.is-out:hover{background:none;cursor:default}
-.mc-dh.is-today{margin:2px 2px 0;padding:0;justify-content:center;background:#2f6bff;color:#fff;font-size:10.5px}
+.mc-dh.is-today{width:23px;margin:2px 0 1px 3px;padding:0;justify-content:center;background:#2f6bff;color:#fff;border-radius:6px;font-size:10.5px}
 .mc-dh.is-today:hover{background:#2f6bff}
-.mc-bar{position:relative;display:flex;align-items:center;min-width:0;margin:1px 2px;padding:0 5px;border:1px solid #bcd2ff;border-radius:7px;background:linear-gradient(180deg,#eaf1ff,#dfeaff);color:#1746b8;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:-.25px;line-height:1;text-align:left;cursor:pointer;overflow:hidden}
+.mc-bar{position:relative;display:flex;align-items:center;min-width:0;margin:1px 2px;padding:0 5px;border:1px solid #bcd2ff;border-radius:7px;background:linear-gradient(180deg,#eaf1ff,#dfeaff);color:#1746b8;font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.25px;line-height:1;text-align:left;cursor:pointer;overflow:hidden}
 .mc-bar:hover{background:#d6e5ff;border-color:#8fb4ff;box-shadow:0 2px 6px rgba(47,107,255,.18)}
 span.mc-bar,span.mc-bar:hover{background:linear-gradient(180deg,#f1f5fd,#e8eef9);border-color:#d5e0f0;color:#3f5675;cursor:default;box-shadow:none}
 .mc-bar-n{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -489,7 +489,7 @@ span.mc-bar,span.mc-bar:hover{background:linear-gradient(180deg,#f1f5fd,#e8eef9)
 .mc-bar.cont-r::after{content:"›";position:absolute;right:3px;top:50%;transform:translateY(-52%);font-size:12px;line-height:1;opacity:.75}
 .mc-bar.cont-l{margin-left:0;padding-left:14px;border-top-left-radius:0;border-bottom-left-radius:0}
 .mc-bar.cont-l::before{content:"‹";position:absolute;left:3px;top:50%;transform:translateY(-52%);font-size:12px;line-height:1;opacity:.75}
-.mc-tag{display:block;min-width:0;margin:1px 2px;padding:0 4px;border:1px solid #bfe9da;border-radius:6px;background:#eefaf5;color:#0a7a56;font-size:10px;font-weight:800;letter-spacing:-.2px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-tag{display:block;min-width:0;margin:1px 2px;padding:0 4px;border:1px solid #bfe9da;border-radius:6px;background:#eefaf5;color:#0a7a56;font-size:10.5px;font-weight:800;letter-spacing:-.2px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-tag em{font-style:normal;font-size:7px;margin-right:2px;opacity:.85}
 .month-list-card{margin-top:14px}
 .month-list h3{margin:0 0 8px;font-size:12.5px;color:var(--muted);letter-spacing:.02em;font-weight:800}
@@ -550,13 +550,15 @@ span.mc-bar,span.mc-bar:hover{background:linear-gradient(180deg,#f1f5fd,#e8eef9)
   .month-head h2{font-size:15.5px}
   .month-legend{font-size:10px;gap:3px 8px}
   .mc-head,.mc-week{gap:0 2px}
+  .mc-week{--mc-lane:16px}
   .mc-week + .mc-week{margin-top:3px}
   .mc-col{border-radius:7px}
-  .mc-dh{font-size:10.5px;padding-left:4px}
-  .mc-bar{font-size:10px;padding:0 4px;margin:1px 1px}
+  .mc-dh{font-size:11px;padding-left:4px}
+  .mc-dh.is-today{width:21px;font-size:10px;margin:1px 0 1px 2px}
+  .mc-bar{font-size:10.5px;padding:0 4px;margin:1px 1px}
   .mc-bar.cont-r{padding-right:11px}
   .mc-bar.cont-l{padding-left:12px}
-  .mc-tag{font-size:9px;padding:0 3px;margin:1px 1px}
+  .mc-tag{font-size:9.5px;padding:0 3px;margin:1px 1px;line-height:14px}
   .ml-row{gap:8px;padding:6px 2px}
   .ml-date{flex-basis:40px}
   .ml-date b{font-size:12px}
@@ -572,10 +574,12 @@ span.mc-bar,span.mc-bar:hover{background:linear-gradient(180deg,#f1f5fd,#e8eef9)
   .month-legend{font-size:9.5px;gap:2px 7px}
   .month-legend .mc-lg-bar{width:12px;height:7px}
   .month-legend .mc-lg-list{width:8px;height:8px}
-  .mc-week{gap:0 1.5px}
-  .mc-dh{font-size:10px;padding-left:3px}
-  .mc-bar{font-size:9.5px;padding:0 3px;letter-spacing:-.4px}
-  .mc-tag{font-size:8.5px;padding:0 2px}
+  .mc-week{--mc-lane:15px;gap:0 1.5px}
+  .mc-dh{font-size:10.5px;padding-left:3px}
+  .mc-dh.is-today{width:19px;font-size:9.5px;margin:1px 0 1px 1px;border-radius:5px}
+  .mc-bar{font-size:10px;padding:0 3px;letter-spacing:-.45px}
+  .mc-tag{font-size:9px;padding:0 2px;line-height:13px}
+  .mc-tag em{font-size:6.5px;margin-right:1px}
   .ml-ev .ev{font-size:10.5px}
 }
 
