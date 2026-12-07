@@ -226,7 +226,7 @@
     {
       id: "davio", name: "다비오", week: "이번 주", price: 16600, bandTop: true,
       band: "12,300~16,600", minUnit: 10, minChecked: true, fee: 2000, depositPct: 50,
-      broker: "대신증권", start: "2026-12-09", end: "2026-12-10", refund: "2026-12-14", listen: "상장일 미정"
+      broker: "대신증권", start: "2026-12-09", end: "2026-12-10", refund: "2026-12-14", listen: "상장 예정 12/18"
     },
     {
       id: "interx", name: "인터엑스", week: "이번 주", price: 13000, bandTop: true,
