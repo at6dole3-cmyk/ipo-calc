@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#0b1729">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=7">
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
@@ -106,7 +106,7 @@
           </div>
         </div>
 
-        <p class="ot-note">마더스제약(12/7)·이노보테라퓨틱스(12/4)는 공모 철회로 청약이 취소되어 목록에서 뺐습니다. 확정 공모가가 공고되기 전 종목은 희망밴드 상단으로 계산합니다.</p>
+        <p class="ot-note">마더스제약·이노보테라퓨틱스는 공모 철회로 목록에서 뺐습니다. 확정 공모가 발표 전 종목은 희망밴드 상단으로 계산합니다.</p>
       </div>
     </div>
 
@@ -132,19 +132,28 @@
         <p class="dash-note" id="dash-note"></p>
 
         <div class="dash-links">
-          <a class="btn btn-ghost btn-sm" href="#detail">조건 직접 조정 ↓</a>
+          <button class="btn btn-ghost btn-sm" type="button" id="dash-to-detail" aria-controls="detail" aria-expanded="false">조건 직접 조정 ↓</button>
           <button class="btn btn-ghost btn-sm" type="button" id="dash-to-profit">수익률표 →</button>
           <button class="btn btn-ghost btn-sm" type="button" id="dash-to-turn">자금 회전 →</button>
           <button class="btn btn-ghost btn-sm" type="button" id="dash-copy">결과 복사</button>
         </div>
       </section>
 
-      <section class="panel company-card" id="company-card" aria-live="polite" aria-label="선택 종목 핵심 정보">
-        <div class="cc-head">
-          <h2 class="cc-title">🏢 선택 종목 핵심 정보</h2>
-          <span class="cc-name" id="cc-name">다비오</span>
+      <details class="company-card" id="company-card" aria-live="polite">
+        <summary class="fold-bar cc-fold">
+          <span class="fold-emoji" aria-hidden="true">🏢</span>
+          <span class="fold-label">선택 종목 핵심 정보</span>
+          <span class="fold-dot" aria-hidden="true">·</span>
+          <span class="fold-name" id="cc-name">다비오</span>
           <span class="cc-market" id="cc-market">코스닥</span>
-        </div>
+          <span class="fold-badge" id="cc-sum-float">예상 유통 551.6억</span>
+          <span class="fold-right">
+            <span class="fold-cta"><span class="when-closed">펼치기</span><span class="when-open">접기</span></span>
+            <span class="fold-chev" aria-hidden="true"></span>
+          </span>
+        </summary>
+
+        <div class="cc-body">
         <p class="cc-summary" id="cc-summary"></p>
         <p class="cc-business" id="cc-business"></p>
 
@@ -182,10 +191,27 @@
         </div>
 
         <p class="cc-foot" id="cc-foot"></p>
-      </section>
+        </div>
+      </details>
     </div>
 
-    <div class="wrap grid-main" id="detail">
+    <details class="fold-detail" id="detail">
+      <summary class="fold-sum">
+        <span class="wrap">
+          <span class="fold-bar">
+            <span class="fold-emoji" aria-hidden="true">⚙️</span>
+            <span class="fold-label">청약 조건 직접 조정</span>
+            <span class="fold-dot" aria-hidden="true">·</span>
+            <span class="fold-name">상세 배정표</span>
+            <span class="fold-right">
+              <span class="fold-cta"><span class="when-closed">펼치기</span><span class="when-open">접기</span></span>
+              <span class="fold-chev" aria-hidden="true"></span>
+            </span>
+          </span>
+        </span>
+      </summary>
+
+      <div class="wrap grid-main detail-body">
       <form class="panel" autocomplete="off" onsubmit="return false">
         <h2 class="panel-title">청약 조건 <span class="panel-sub">칩 선택으로 자동 채워짐</span></h2>
 
@@ -319,7 +345,8 @@
           <span>ADVERTISEMENT</span>
         </div>
       </div>
-    </div>
+      </div>
+    </details>
 
     <div class="wrap">
       <div class="ad-slot" aria-label="광고 영역">
@@ -377,7 +404,7 @@
             <input class="num" id="p2-sellrate" type="text" inputmode="decimal" value="0.015" aria-label="매도 비용률(%)">
             <span class="unit">%</span>
           </div>
-          <p class="hint">온라인 매도 수수료와 유관기관제비용을 합치면 0.015% 안팎입니다. 거래세가 붙는 시장이라면 그만큼 더해 주세요.</p>
+          <p class="hint">온라인 매도 수수료 + 유관기관제비용. 거래세가 붙는 시장이면 더해 주세요.</p>
         </div>
       </form>
 
@@ -404,7 +431,7 @@
               <tbody id="r2-rows"></tbody>
             </table>
           </div>
-          <p class="hint">매도가는 호가단위로 올림했습니다. 수익률은 투입 원금(공모가 × 주수 + 청약 수수료) 대비입니다. 상장일 가격제한폭은 공모가의 60~400%입니다.</p>
+          <p class="hint">매도가는 호가단위 올림. 수익률은 투입 원금(공모가 × 주수 + 수수료) 대비입니다. 상장일 상한은 공모가의 400%입니다.</p>
         </section>
 
         <div class="ad-slot ad-side" aria-label="광고 영역">
@@ -578,6 +605,6 @@
 
 <script src="assets/calc.js?v=3"></script>
 <script src="assets/ipo-info.js?v=1"></script>
-<script src="assets/app.js?v=7"></script>
+<script src="assets/app.js?v=8"></script>
 </body>
 </html>

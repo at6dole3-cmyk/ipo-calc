@@ -359,3 +359,50 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .stat b{font-size:13.5px}
   .calc-table{font-size:12.5px}
 }
+
+/* ===== 부가 정보 접기/펼치기 (아코디언) ===== */
+.fold-bar{
+  display:flex;align-items:center;gap:7px;width:100%;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 6px 18px rgba(14,32,58,.06);
+  padding:13px 15px;cursor:pointer;list-style:none;text-align:left;
+  font-family:inherit;color:var(--ink);
+  transition:border-color .15s, box-shadow .15s;
+}
+.fold-bar::-webkit-details-marker{display:none}
+.fold-bar::marker{content:""}
+.fold-bar:hover{border-color:#c2d2e9;box-shadow:0 9px 22px rgba(14,32,58,.1)}
+.fold-emoji{font-size:15px;line-height:1;flex:none}
+.fold-label{font-size:13.5px;font-weight:800;letter-spacing:-.2px;color:var(--ink);flex:none}
+.fold-dot{color:#b6c3d6;font-weight:700;flex:none}
+.fold-name{font-size:13.5px;font-weight:800;letter-spacing:-.3px;color:var(--brand-d);min-width:0}
+.fold-badge{font-size:11.5px;font-weight:800;color:#c0392f;background:#fff3f1;border:1px solid #f6dcd6;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.fold-right{margin-left:auto;display:flex;align-items:center;gap:7px;flex:none}
+.fold-cta{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.fold-cta .when-open{display:none}
+details[open] > summary .fold-cta .when-open{display:inline}
+details[open] > summary .fold-cta .when-closed{display:none}
+.fold-chev{width:8px;height:8px;border-right:1.8px solid #8a9bb2;border-bottom:1.8px solid #8a9bb2;transform:rotate(45deg) translate(-2px,-2px);flex:none;transition:transform .18s}
+details[open] > summary .fold-chev{transform:rotate(-135deg) translate(-2px,-2px)}
+
+/* 선택 종목 핵심 정보 접힌 카드 */
+.company-card{margin-top:10px;padding:0;background:none;border:0;box-shadow:none}
+.cc-body{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px 14px}
+.cc-body .cc-business{margin-bottom:12px}
+
+/* 청약 조건 · 상세 배정표 접힌 영역 */
+.fold-detail{margin:14px 0 44px;scroll-margin-top:76px}
+.fold-sum{display:block;list-style:none;cursor:pointer;padding:0}
+.fold-sum::-webkit-details-marker{display:none}
+.fold-sum::marker{content:""}
+.fold-sum .wrap{display:block}
+.detail-body{padding-top:14px;padding-bottom:0}
+
+@media(max-width:700px){
+  .fold-bar{padding:12px 13px;gap:6px}
+  .fold-label,.fold-name{font-size:12.8px}
+  .fold-cta{display:none}
+  .cc-body{padding:14px 13px 12px}
+  .fold-detail{margin:12px 0 34px}
+  .detail-body{padding-top:12px;padding-bottom:0}
+}

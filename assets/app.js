@@ -180,6 +180,11 @@
     if (!(v > 0)) return "–";
     return (Math.round(v / 1e7) / 10).toLocaleString("ko-KR") + "억 원";
   }
+  /* 접힌 제목 바용 짧은 표기 (예: 551.6억) */
+  function eokShort(v) {
+    if (!(v > 0)) return "–";
+    return (Math.round(v / 1e7) / 10).toLocaleString("ko-KR") + "억";
+  }
 
   function renderCompanyInfo(s) {
     var card = $("company-card");
@@ -217,6 +222,7 @@
     var basePrice = (typeof info.confirmed === "number" && info.confirmed > 0) ? info.confirmed : s.price;
     var floatAmt = info.floatShares > 0 ? info.floatShares * basePrice : info.floatAmount;
     $("cc-float").textContent = "약 " + eok(floatAmt) + " (" + (Math.round((info.floatPct || 0) * 100) / 100) + "%)";
+    $("cc-sum-float").textContent = "예상 유통 " + eokShort(floatAmt);
     $("cc-float-note").textContent = (typeof info.confirmed === "number" && info.confirmed > 0 ? "확정 공모가 " : "밴드 상단 ") +
       fmtInt(basePrice) + "원 기준";
 
@@ -337,6 +343,22 @@
     if (toTurn) toTurn.addEventListener("click", function () { showTab("turn"); });
     var dashCopy = $("dash-copy");
     if (dashCopy) dashCopy.addEventListener("click", function () { copyResult(); });
+
+    /* 「조건 직접 조정 ↓」 → 접힌 상세 영역을 펼치고 그 자리로 이동 */
+    var detailFold = $("detail");
+    var toDetail = $("dash-to-detail");
+    if (detailFold && toDetail) {
+      toDetail.addEventListener("click", function () {
+        if (!detailFold.open) detailFold.open = true;
+        toDetail.setAttribute("aria-expanded", "true");
+        setTimeout(function () {
+          detailFold.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+      });
+      detailFold.addEventListener("toggle", function () {
+        toDetail.setAttribute("aria-expanded", detailFold.open ? "true" : "false");
+      });
+    }
   }
 
   /* ---------- 원터치 요약 대시보드 ---------- */
@@ -879,6 +901,15 @@
 
   var hash = location.hash.slice(1);
   if (TAB_NAMES.indexOf(hash) >= 0) showTab(hash);
+
+  /* 예전 링크(#detail)로 들어오면 상세 영역을 펼쳐서 보여 준다 */
+  if (hash === "detail") {
+    var df = $("detail");
+    if (df) {
+      df.open = true;
+      setTimeout(function () { df.scrollIntoView({ behavior: "auto", block: "start" }); }, 80);
+    }
+  }
 
   /* 브라우저 뒤로·앞으로, 해시 직접 변경 */
   window.addEventListener("hashchange", function () {
