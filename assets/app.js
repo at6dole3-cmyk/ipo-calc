@@ -338,8 +338,19 @@
     dash.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  function pickStock(id) {
+  function weekIndexOf(iso) {
+    var d = parseISO(iso);
+    if (!d) return null;
+    return Math.round((mondayOf(d).getTime() - mondayOf(localToday()).getTime()) / (7 * WEEK_MS));
+  }
+
+  function pickStock(id, iso) {
     var onCalc = !$("panel-deposit").hidden;
+    var wi = iso ? weekIndexOf(iso) : null;
+    if (wi === 0 || wi === 1) {
+      weekOffset = wi;
+      renderWeek();
+    }
     selectStock(id);
     if (!onCalc) {
       showTab("deposit");
@@ -364,7 +375,9 @@
       box.addEventListener("click", function (e) {
         var btn = e.target.closest(".ev[data-stock]");
         if (!btn) return;
-        pickStock(btn.getAttribute("data-stock"));
+        var row = btn.closest(".ml-row");
+        var iso = row && row.id.indexOf("day-") === 0 ? row.id.slice(4) : null;
+        pickStock(btn.getAttribute("data-stock"), iso);
       });
     });
     var grid = $("month-grid");
