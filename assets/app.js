@@ -855,8 +855,20 @@
     copyText(text, "계획을 복사했습니다");
   });
 
+  /* 확정 공모가가 데이터에 있으면 칩·계산기 모두 확정가를 쓴다 */
+  function applyConfirmedPrices() {
+    (C.STOCKS || []).forEach(function (s) {
+      var info = infoFor(s.id);
+      if (info && typeof info.confirmed === "number" && info.confirmed > 0) {
+        s.price = info.confirmed;
+        s.bandTop = false;
+      }
+    });
+  }
+
   /* ================= 초기 실행 ================= */
   bindOneTouch();
+  applyConfirmedPrices();
   renderStockChips();
   setMode("cash");
   selectStock("davio");
