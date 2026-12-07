@@ -219,27 +219,101 @@
     return res;
   }
 
-  /* ---------- 이번 주 실제 일정(2026-12-07 기준, 희망 공모가 상단 예시) ---------- */
-  var PRESETS = [
+  /* ---------- 실제 공모주 일정 (2026-12-07 저녁 기준)
+     확정공모가가 공고되지 않은 종목은 희망밴드 상단으로 계산하고 bandTop 표시.
+     마더스제약(12/7)·이노보테라퓨틱스(12/4)는 공모 철회로 청약이 취소돼 목록에서 뺐다. */
+  var STOCKS = [
     {
-      label: "이번 주 ① 마더스제약 → 데스틴파워",
-      note: "마더스제약 12/8~9 청약 · 12/11 환불 → 데스틴파워 12/11·14 청약. 환불금으로 이어 탈 수 있는 대표 사례입니다.",
-      a: { name: "마더스제약", price: 14500, minUnit: 10, start: "2026-12-08", end: "2026-12-09", refund: "2026-12-11" },
-      b: { name: "데스틴파워", price: 11000, minUnit: 10, start: "2026-12-11", end: "2026-12-14", refund: "2026-12-16" }
+      id: "davio", name: "다비오", week: "이번 주", price: 16600, bandTop: true,
+      band: "12,300~16,600", minUnit: 10, minChecked: true, fee: 2000, depositPct: 50,
+      broker: "대신증권", start: "2026-12-09", end: "2026-12-10", refund: "2026-12-14", listen: "상장일 미정"
     },
     {
-      label: "이번 주 ② 마더스제약 → 다비오",
-      note: "다비오는 12/9~10 청약이라 마더스제약 환불일(12/11)보다 마감이 앞섭니다. 자금을 나눠 넣어야 합니다.",
-      a: { name: "마더스제약", price: 14500, minUnit: 10, start: "2026-12-08", end: "2026-12-09", refund: "2026-12-11" },
-      b: { name: "다비오", price: 16600, minUnit: 10, start: "2026-12-09", end: "2026-12-10", refund: "2026-12-14" }
+      id: "interx", name: "인터엑스", week: "이번 주", price: 13000, bandTop: true,
+      band: "10,000~13,000", minUnit: 20, minChecked: true, fee: 2000, depositPct: 50,
+      broker: "한국투자증권", start: "2026-12-09", end: "2026-12-10", refund: "2026-12-14", listen: "BNK투자증권은 최소 50주"
     },
     {
-      label: "이번 주 ③ 다비오 → 데스틴파워",
-      note: "다비오 환불일(12/14)이 데스틴파워 마감일(12/14)과 같은 날이라, 같은 돈을 그대로 쓰기는 어렵습니다.",
-      a: { name: "다비오", price: 16600, minUnit: 10, start: "2026-12-09", end: "2026-12-10", refund: "2026-12-14" },
-      b: { name: "데스틴파워", price: 11000, minUnit: 10, start: "2026-12-11", end: "2026-12-14", refund: "2026-12-16" }
+      id: "destin", name: "데스틴파워", week: "이번 주", price: 11000, bandTop: true,
+      band: "8,000~11,000", minUnit: 10, minChecked: true, fee: 2000, depositPct: 50,
+      broker: "한국투자증권", start: "2026-12-11", end: "2026-12-14", refund: "2026-12-16", listen: "상장 예정 12/22"
+    },
+    {
+      id: "xenon", name: "제논", week: "다음 주", price: 12200, bandTop: true,
+      band: "9,700~12,200", minUnit: 20, minChecked: true, fee: 2000, depositPct: 50,
+      broker: "삼성증권", start: "2026-12-14", end: "2026-12-15", refund: "2026-12-17", listen: ""
+    },
+    {
+      id: "kte", name: "KTE", week: "다음 주", price: 23000, bandTop: true,
+      band: "19,000~23,000", minUnit: 10, minChecked: false, fee: 2000, depositPct: 50,
+      broker: "NH투자증권", start: "2026-12-14", end: "2026-12-15", refund: "2026-12-17", listen: ""
+    },
+    {
+      id: "mds", name: "엠디에스코리아", week: "다음 주", price: 11500, bandTop: true,
+      band: "9,500~11,500", minUnit: 10, minChecked: false, fee: 2000, depositPct: 50,
+      broker: "미래에셋증권", start: "2026-12-14", end: "2026-12-15", refund: "2026-12-17", listen: ""
+    },
+    {
+      id: "pgT", name: "피지티", week: "다음 주", price: 20000, bandTop: true,
+      band: "18,000~20,000", minUnit: 10, minChecked: false, fee: 2000, depositPct: 50,
+      broker: "한국투자증권", start: "2026-12-17", end: "2026-12-18", refund: "2026-12-22", listen: ""
     }
   ];
+
+  var STOCK_BY_ID = {};
+  STOCKS.forEach(function (s) { STOCK_BY_ID[s.id] = s; });
+
+  function sideOf(id) {
+    var s = STOCK_BY_ID[id];
+    return { name: s.name, price: s.price, minUnit: s.minUnit, start: s.start, end: s.end, refund: s.refund };
+  }
+
+  var PRESETS = [
+    {
+      label: "① 다비오 → 제논",
+      note: "다비오 환불일(12/14)이 제논 청약 마감일(12/15)보다 하루 앞서, 같은 돈으로 이어서 청약할 수 있습니다.",
+      a: sideOf("davio"), b: sideOf("xenon")
+    },
+    {
+      label: "② 데스틴파워 → 피지티",
+      note: "데스틴파워 환불일(12/16)이 피지티 청약 마감일(12/18)보다 이틀 앞섭니다. 이어서 청약할 수 있는 조합입니다.",
+      a: sideOf("destin"), b: sideOf("pgT")
+    },
+    {
+      label: "③ 다비오 → 데스틴파워",
+      note: "다비오 환불일(12/14)과 데스틴파워 마감일(12/14)이 같은 날이라, 같은 돈을 그대로 쓰기는 어렵습니다. 자금을 나눠 넣어야 합니다.",
+      a: sideOf("davio"), b: sideOf("destin")
+    }
+  ];
+
+  /* ---------- 원터치 요약: 종목 + 가용 자금 → 대시보드 한 장 ---------- */
+  function stockPlan(o) {
+    var depositPct = o.depositPct == null ? 50 : o.depositPct;
+    var ratio = o.ratio || 1000;
+    var equalEst = o.equalEst == null ? 1 : o.equalEst;
+    var fee = o.fee || 0;
+    var sellRatePct = o.sellRatePct == null ? 0.015 : o.sellRatePct;
+
+    var shares = sharesForCash(o.cash, o.price, depositPct, o.minUnit);
+    var alloc = allocation({
+      shares: shares, price: o.price, depositPct: depositPct,
+      ratio: ratio, equalEst: equalEst, equalPct: 50, minUnit: o.minUnit
+    });
+    var allocShares = Math.max(0, alloc.totalRounded);
+    var be = null, doubled = null, quad = null;
+    if (allocShares > 0) {
+      be = breakEven({ price: o.price, shares: allocShares, fee: fee, sellRatePct: sellRatePct });
+      var sc = scenarios({ price: o.price, shares: allocShares, fee: fee, sellRatePct: sellRatePct, ups: [100, 300] });
+      doubled = sc[0];
+      quad = sc[1];
+    }
+    return {
+      shares: shares, alloc: alloc, allocShares: allocShares,
+      deposit: alloc.deposit, allocCost: alloc.allocCost, refund: alloc.refund,
+      minDeposit: depositFor(o.minUnit || 1, o.price, depositPct),
+      be: be, doubled: doubled, quad: quad
+    };
+  }
 
   /* ---------- 표시 유틸 ---------- */
   function won(n) {
@@ -277,6 +351,8 @@
     scenarios: scenarios,
     dayDiff: dayDiff,
     planTurnover: planTurnover,
+    stockPlan: stockPlan,
+    STOCKS: STOCKS,
     PRESETS: PRESETS,
     won: won,
     shortWon: shortWon,

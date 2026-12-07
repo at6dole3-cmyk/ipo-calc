@@ -41,6 +41,72 @@ button,input{font-family:inherit}
 .skip{position:absolute;left:-9999px}
 .skip:focus{left:8px;top:8px;z-index:50;background:#fff;padding:8px 12px;border-radius:8px}
 
+/* ===== 원터치 상단 (종목 칩 · 자금 칩 · 요약 대시보드) ===== */
+.ot-hero{background:linear-gradient(160deg,#0b1729 0%,#12263f 62%,#16304f 100%);color:#fff;padding:22px 0 20px}
+.ot-hero .eyebrow{margin:0 0 6px}
+.ot-hero h1{margin:0 0 8px;font-size:clamp(20px,4.6vw,28px);line-height:1.28;letter-spacing:-.6px}
+.ot-hero .lead{margin:0;font-size:13.5px;color:#c6d4e6;max-width:62ch}
+.ot-block{margin-top:16px}
+.ot-label{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;font-size:13px;color:#9db0ca}
+.ot-label b{color:#fff;font-size:13.5px;letter-spacing:-.2px}
+.ot-label span{font-size:11.5px;color:#7f93b0}
+.ot-chips{display:flex;flex-wrap:wrap;gap:7px}
+.ot-chips .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#dbe7f6}
+.ot-chips .chip:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.12)}
+.ot-chips .chip.is-on{background:#fff;border-color:#fff;color:var(--navy)}
+.ot-chips .chip.is-on small{color:#4d6280}
+.chip-stock{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;line-height:1.25;text-align:left}
+.chip-stock b{font-size:13.5px;letter-spacing:-.2px}
+.chip-stock small{font-size:10.5px;font-weight:600;color:#93a8c4;letter-spacing:0}
+.chip-sep{align-self:center;font-size:11px;font-weight:700;color:#7f93b0;padding:0 2px 0 6px;letter-spacing:.02em}
+.ot-note{margin:14px 0 0;font-size:11.5px;line-height:1.55;color:#8ea3c0}
+
+.dash-wrap{padding-top:14px}
+.dash{padding:18px 18px 16px;border-radius:18px;box-shadow:0 14px 34px rgba(14,32,58,.12)}
+.dash-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.dash-name{margin:0 0 3px;font-size:19px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dash-name em{font-style:normal;font-size:12px;font-weight:700;color:var(--brand-d);background:#eaf1ff;padding:3px 8px;border-radius:7px;letter-spacing:0}
+.dash-meta{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.dash-cash{margin:0;font-size:12.5px;font-weight:800;color:var(--navy);background:#f2f7ff;border:1px solid #d8e5ff;border-radius:10px;padding:6px 11px;white-space:nowrap}
+.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.tile{background:#f7f9fd;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.tile span{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:3px}
+.tile b{display:block;font-size:17px;font-weight:800;letter-spacing:-.5px;line-height:1.25;word-break:break-all}
+.tile small{display:block;margin-top:3px;font-size:11px;color:var(--muted);line-height:1.4}
+.tile.main{background:linear-gradient(160deg,#0b1729,#1b3f6b);border-color:#0b1729}
+.tile.main span{color:#9fc0e8}
+.tile.main b{color:#fff;font-size:20px}
+.tile.main small{color:#a9bed8}
+.tile.up b{color:var(--up)}
+.tile.cap{background:#fff8ee;border-color:#f2e2c8}
+.tile.cap b{color:#b3660a}
+.tile.zero b{color:var(--muted)}
+.dash-note{margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--body);background:#f7f9fd;border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.dash-note.warn{background:var(--warn-bg);border-color:#f2dfb8;color:#7a5a10}
+.dash-note.ok{background:var(--ok-bg);border-color:#c8ebdd;color:#0a6b4d}
+.dash-note b{font-weight:800}
+.dash-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.dash-links .btn{flex:1 1 auto;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.panel-sub{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:6px;letter-spacing:0}
+@media(min-width:720px){
+  .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ot-hero{padding:26px 0 22px}
+}
+@media(max-width:700px){
+  .ot-hero{padding:16px 0 16px}
+  .ot-hero h1{font-size:20px}
+  .ot-hero .lead{font-size:12.5px}
+  .ot-block{margin-top:12px}
+  .ot-chips{gap:6px}
+  .chip-stock{padding:6px 10px}
+  .chip-stock b{font-size:12.5px}
+  .chip-stock small{font-size:10px}
+  .dash{padding:15px 14px 14px}
+  .dash-name{font-size:17px}
+  .tile b{font-size:15.5px}
+  .tile.main b{font-size:18px}
+}
+
 /* header */
 .topbar{position:sticky;top:0;z-index:30;background:rgba(11,23,41,.96);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
 .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}

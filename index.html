@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#0b1729">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
@@ -80,34 +80,70 @@
 
   <!-- ================= 증거금·배정 ================= -->
   <section id="panel-deposit" class="view is-active" role="tabpanel" aria-label="증거금·배정 계산기">
-    <div class="hero-sm">
+    <div class="ot-hero">
       <div class="wrap">
-        <p class="eyebrow">증거금 · 배정 예상</p>
-        <h1>얼마 넣고, <span class="hl">몇 주</span> 받을까</h1>
-        <p class="lead">공모가와 청약 주수를 넣으면 필요 증거금, 균등·비례 배정 예상 주수, 배정 뒤 돌려받을 환불금이 바로 나옵니다.</p>
-        <ul class="chips-stat">
-          <li>증거금률 <b>50%</b> 기준</li>
-          <li>균등 <b>50%</b> + 비례 <b>50%</b></li>
-          <li>사사오입 · 절사 <b>동시 표시</b></li>
-        </ul>
+        <p class="eyebrow">원터치 자동 계산 · 2026년 12월 2주차</p>
+        <h1>종목 하나, 자금 하나 — <span class="hl">나머지는 자동</span></h1>
+        <p class="lead">아래 종목 칩과 가용 자금 버튼만 누르면 증거금·배정·환불금·손익분기·따블 수익까지 바로 다시 계산됩니다.</p>
+
+        <div class="ot-block">
+          <div class="ot-label"><b>① 종목</b><span>실제 청약 일정 · 확정 전 종목은 희망밴드 상단</span></div>
+          <div class="ot-chips" id="stock-chips" role="group" aria-label="공모주 종목 선택"></div>
+        </div>
+
+        <div class="ot-block">
+          <div class="ot-label"><b>② 가용 자금</b><span>세 탭에 함께 적용</span></div>
+          <div class="ot-chips" id="cash-chips" role="group" aria-label="가용 자금 빠른 선택">
+            <button type="button" class="chip is-on" data-cash="500">500만</button>
+            <button type="button" class="chip" data-cash="1000">1,000만</button>
+            <button type="button" class="chip" data-cash="2000">2,000만</button>
+            <button type="button" class="chip" data-cash="3000">3,000만</button>
+            <button type="button" class="chip" data-cash="5000">5,000만</button>
+          </div>
+        </div>
+
+        <p class="ot-note">마더스제약(12/7)·이노보테라퓨틱스(12/4)는 공모 철회로 청약이 취소되어 목록에서 뺐습니다. 확정 공모가가 공고되기 전 종목은 희망밴드 상단으로 계산합니다.</p>
       </div>
     </div>
 
-    <div class="wrap">
-      <div class="ad-slot" aria-label="광고 영역">
-        <!-- AdSense: 여기에 <ins class="adsbygoogle" ...></ins> 코드와 스크립트를 넣으세요 -->
-        <span>ADVERTISEMENT</span>
-      </div>
+    <div class="wrap dash-wrap">
+      <section class="dash panel" aria-live="polite">
+        <div class="dash-head">
+          <div class="dash-head-l">
+            <p class="dash-name"><span id="dash-name">다비오</span><em id="dash-price-tag">공모가 16,600원 (희망상단)</em></p>
+            <p class="dash-meta" id="dash-meta"></p>
+          </div>
+          <p class="dash-cash" id="dash-cash">가용 자금 500만 원</p>
+        </div>
+
+        <div class="dash-grid">
+          <div class="tile main"><span>필요 증거금</span><b id="dash-dep">–</b><small id="dash-dep-sub"></small></div>
+          <div class="tile"><span>예상 배정</span><b id="dash-alloc">–</b><small id="dash-alloc-sub"></small></div>
+          <div class="tile"><span>환불금</span><b id="dash-refund">–</b><small id="dash-refund-sub"></small></div>
+          <div class="tile"><span>손익분기 매도가</span><b id="dash-be">–</b><small id="dash-be-sub"></small></div>
+          <div class="tile up"><span>따블 수익</span><b id="dash-double">–</b><small id="dash-double-sub"></small></div>
+          <div class="tile cap"><span>따따블 수익</span><b id="dash-quad">–</b><small id="dash-quad-sub"></small></div>
+        </div>
+
+        <p class="dash-note" id="dash-note"></p>
+
+        <div class="dash-links">
+          <a class="btn btn-ghost btn-sm" href="#detail">조건 직접 조정 ↓</a>
+          <button class="btn btn-ghost btn-sm" type="button" id="dash-to-profit">수익률표 →</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="dash-to-turn">자금 회전 →</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="dash-copy">결과 복사</button>
+        </div>
+      </section>
     </div>
 
-    <div class="wrap grid-main">
+    <div class="wrap grid-main" id="detail">
       <form class="panel" autocomplete="off" onsubmit="return false">
-        <h2 class="panel-title">청약 조건</h2>
+        <h2 class="panel-title">청약 조건 <span class="panel-sub">칩 선택으로 자동 채워짐</span></h2>
 
         <div class="field">
           <div class="field-head"><span>공모가</span><em>확정 공모가로 입력</em></div>
           <div class="input-row">
-            <input class="num" id="p1-price" type="text" inputmode="numeric" value="10,000" aria-label="공모가(원)">
+            <input class="num" id="p1-price" type="text" inputmode="numeric" value="16,600" aria-label="공모가(원)">
             <span class="unit">원</span>
           </div>
         </div>
@@ -235,6 +271,12 @@
         </div>
       </div>
     </div>
+
+    <div class="wrap">
+      <div class="ad-slot" aria-label="광고 영역">
+        <span>ADVERTISEMENT</span>
+      </div>
+    </div>
   </section>
 
   <!-- ================= 수익률 ================= -->
@@ -338,8 +380,8 @@
         <h2 class="panel-title">일정과 자금</h2>
 
         <div class="chips preset-row" id="preset-row">
-          <button type="button" class="chip is-on" data-preset="0">① 마더스 → 데스틴</button>
-          <button type="button" class="chip" data-preset="1">② 마더스 → 다비오</button>
+          <button type="button" class="chip is-on" data-preset="0">① 다비오 → 제논</button>
+          <button type="button" class="chip" data-preset="1">② 데스틴 → 피지티</button>
           <button type="button" class="chip" data-preset="2">③ 다비오 → 데스틴</button>
         </div>
         <p class="hint" id="preset-note"></p>
@@ -363,30 +405,30 @@
         <div class="two-cards">
           <fieldset class="mini-card">
             <legend>A 종목 <span class="mini-tag">먼저 청약</span></legend>
-            <label class="mini-field"><span>종목명</span><input type="text" id="p3-a-name" value="마더스제약"></label>
+            <label class="mini-field"><span>종목명</span><input type="text" id="p3-a-name" value="다비오"></label>
             <label class="mini-field"><span>공모가</span>
-              <span class="input-row compact"><input class="num" id="p3-a-price" type="text" inputmode="numeric" value="14,500" aria-label="A 공모가"><span class="unit">원</span></span>
+              <span class="input-row compact"><input class="num" id="p3-a-price" type="text" inputmode="numeric" value="16,600" aria-label="A 공모가"><span class="unit">원</span></span>
             </label>
             <label class="mini-field"><span>최소 주수</span>
               <span class="input-row compact"><input class="num" id="p3-a-min" type="text" inputmode="numeric" value="10" aria-label="A 최소 주수"><span class="unit">주</span></span>
             </label>
-            <label class="mini-field"><span>청약 시작</span><input type="date" id="p3-a-start" value="2026-12-08"></label>
-            <label class="mini-field"><span>청약 마감</span><input type="date" id="p3-a-end" value="2026-12-09"></label>
-            <label class="mini-field"><span>환불일</span><input type="date" id="p3-a-refund" value="2026-12-11"></label>
+            <label class="mini-field"><span>청약 시작</span><input type="date" id="p3-a-start" value="2026-12-09"></label>
+            <label class="mini-field"><span>청약 마감</span><input type="date" id="p3-a-end" value="2026-12-10"></label>
+            <label class="mini-field"><span>환불일</span><input type="date" id="p3-a-refund" value="2026-12-14"></label>
           </fieldset>
 
           <fieldset class="mini-card">
             <legend>B 종목 <span class="mini-tag">이어서</span></legend>
-            <label class="mini-field"><span>종목명</span><input type="text" id="p3-b-name" value="데스틴파워"></label>
+            <label class="mini-field"><span>종목명</span><input type="text" id="p3-b-name" value="제논"></label>
             <label class="mini-field"><span>공모가</span>
-              <span class="input-row compact"><input class="num" id="p3-b-price" type="text" inputmode="numeric" value="11,000" aria-label="B 공모가"><span class="unit">원</span></span>
+              <span class="input-row compact"><input class="num" id="p3-b-price" type="text" inputmode="numeric" value="12,200" aria-label="B 공모가"><span class="unit">원</span></span>
             </label>
             <label class="mini-field"><span>최소 주수</span>
-              <span class="input-row compact"><input class="num" id="p3-b-min" type="text" inputmode="numeric" value="10" aria-label="B 최소 주수"><span class="unit">주</span></span>
+              <span class="input-row compact"><input class="num" id="p3-b-min" type="text" inputmode="numeric" value="20" aria-label="B 최소 주수"><span class="unit">주</span></span>
             </label>
-            <label class="mini-field"><span>청약 시작</span><input type="date" id="p3-b-start" value="2026-12-11"></label>
-            <label class="mini-field"><span>청약 마감</span><input type="date" id="p3-b-end" value="2026-12-14"></label>
-            <label class="mini-field"><span>환불일</span><input type="date" id="p3-b-refund" value="2026-12-16"></label>
+            <label class="mini-field"><span>청약 시작</span><input type="date" id="p3-b-start" value="2026-12-14"></label>
+            <label class="mini-field"><span>청약 마감</span><input type="date" id="p3-b-end" value="2026-12-15"></label>
+            <label class="mini-field"><span>환불일</span><input type="date" id="p3-b-refund" value="2026-12-17"></label>
           </fieldset>
         </div>
 
@@ -484,7 +526,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/calc.js?v=1"></script>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/calc.js?v=2"></script>
+<script src="assets/app.js?v=5"></script>
 </body>
 </html>
