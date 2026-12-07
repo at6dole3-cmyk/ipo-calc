@@ -564,3 +564,6 @@ button.ev:hover{filter:brightness(1.15)}
   .mc-dots .dot{width:4px;height:4px}
   .mc-cell,.mc-cell.is-empty{min-height:50px}
 }
+@media(max-width:430px){
+  .mc-cell .mc-n{display:none}
+}
