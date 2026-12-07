@@ -239,3 +239,19 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .doc .backlink{display:inline-block;margin-bottom:14px;font-size:13px;color:var(--muted);text-decoration:none}
 .doc .backlink:hover{text-decoration:underline}
 .doc-meta{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+
+/* mobile: header 2단 + 여백 조정 */
+@media (max-width:700px){
+  .topbar-inner{flex-wrap:wrap;padding-top:9px;padding-bottom:8px;min-height:0;gap:6px}
+  .brand-text small{display:none}
+  .brand-mark{width:30px;height:30px;border-radius:9px;font-size:15px}
+  .brand-text strong{font-size:14px}
+  .tabs{order:2;width:100%;justify-content:space-between;gap:2px;overflow:visible}
+  .tab{flex:1 1 0;text-align:center;padding:8px 3px;font-size:12.5px}
+  .grid-main{padding:14px 0 36px;gap:14px}
+  .panel{padding:16px}
+  .result-top{padding:16px 15px 14px}
+  .hero-sm{padding:24px 0 22px}
+  .stat b{font-size:13.5px}
+  .calc-table{font-size:12.5px}
+}
