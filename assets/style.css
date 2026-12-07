@@ -668,3 +668,4 @@ body.ah-lock{overflow:hidden}
   .ah-card{animation:none}
   .ah-btn,.ah-toast{transition:none}
 }
+.ah-btn:focus-visible,.ah-x:focus-visible,.ah-card-x:focus-visible,.ah-ghost:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
