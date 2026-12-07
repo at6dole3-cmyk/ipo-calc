@@ -555,3 +555,12 @@ button.ev:hover{filter:brightness(1.15)}
   .month-legend .lg{width:6px;height:6px}
   .ml-ev .ev{font-size:10.5px}
 }
+
+/* 한글 어절 단위 줄바꿈 */
+.ot-hero h1,.ot-hero .lead,.hero-sm h1,.hero-sm .lead,
+.guide p,.guide li,.guide h2,.guide h3,.cp p,.tl-steps span,
+.month-note,.dash-note,.month-head h2{word-break:keep-all}
+@media(max-width:430px){
+  .mc-dots .dot{width:4px;height:4px}
+  .mc-cell,.mc-cell.is-empty{min-height:50px}
+}
