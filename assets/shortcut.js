@@ -206,6 +206,9 @@
 
   triggers.forEach(function (el) { el.addEventListener('click', onAdd); });
 
+  /* 공유용: 주소 끝에 #add 를 붙여 열면 안내 모달이 바로 뜨다 */
+  if (location.hash === '#add') setTimeout(openModal, 250);
+
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
