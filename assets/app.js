@@ -562,4 +562,13 @@
 
   var hash = location.hash.slice(1);
   if (TAB_NAMES.indexOf(hash) >= 0) showTab(hash);
+
+  /* 브라우저 뒤로·앞으로, 해시 직접 변경 */
+  window.addEventListener("hashchange", function () {
+    var h = location.hash.slice(1);
+    if (TAB_NAMES.indexOf(h) < 0) return;
+    var panel = $("panel-" + h);
+    if (panel && !panel.hidden) return;
+    showTab(h);
+  });
 })();
