@@ -200,15 +200,19 @@
     });
   }
 
-  function evHTML(ev) {
+  function evHTML(ev, opt) {
+    opt = opt || {};
     var meta = EV_KIND[ev.kind] || { cls: "etc", short: ev.kind };
     var pick = ev.id && findStock(ev.id) ? true : false;
     var title = ev.name + " · " + ev.kind + (ev.note ? " · " + ev.note : "");
-    var inner = '<em>' + esc(meta.short) + '</em><b>' + esc(ev.name) + '</b>';
+    if (opt.link) title += opt.link === "a" ? " · 1일차 (다음 날로 이어짐)" : " · 2일차 (앞 날에서 이어짐)";
+    var inner = '<em>' + esc(meta.short) + '</em><b>' + esc(ev.name) + '</b>' +
+      (opt.link ? '<i class="ev-dir" aria-hidden="true">' + (opt.link === "a" ? "↓" : "↑") + '</i>' : "");
+    var linkCls = opt.link ? (opt.link === "a" ? " is-link-a" : " is-link-b") : "";
     if (pick) {
-      return '<button type="button" class="ev ev-' + meta.cls + '" data-stock="' + ev.id + '" title="' + esc(title) + '">' + inner + '</button>';
+      return '<button type="button" class="ev ev-' + meta.cls + linkCls + '" data-stock="' + ev.id + '" title="' + esc(title) + '">' + inner + '</button>';
     }
-    return '<span class="ev ev-' + meta.cls + '" title="' + esc(title) + '">' + inner + '</span>';
+    return '<span class="ev ev-' + meta.cls + linkCls + '" title="' + esc(title) + '">' + inner + '</span>';
   }
 
   function syncStockBadges() {
@@ -217,6 +221,9 @@
       b.classList.toggle("is-sel", b.getAttribute("data-stock") === id);
     });
   }
+
+  /* 주간 달력에 함께 그리는 일정: 청약 시작·마감과 상장 (수요예측·확정가·환불은 뺀다) */
+  var WEEK_KINDS = { "청약시작": 1, "청약마감": 1, "상장": 1 };
 
   function renderWeek() {
     var base = mondayOf(localToday());
@@ -237,21 +244,77 @@
     var start = new Date(base.getTime() + weekOffset * 7 * WEEK_MS);
     var todayIso = isoOf(localToday());
     var days = ["월", "화", "수", "목", "금"];
-    var html = "";
-    for (var i = 0; i < 5; i++) {
-      var d = new Date(start.getTime() + i * WEEK_MS), iso = isoOf(d);
-      var evs = (EV_BY_DATE[iso] || []).filter(function (ev) {
-        return ev.id && findStock(ev.id) && (ev.kind === "청약시작" || ev.kind === "청약마감");
+    var i, evs = [];
+    for (i = 0; i < 5; i++) {
+      evs.push(((EV_BY_DATE[isoOf(new Date(start.getTime() + i * WEEK_MS))] || []).filter(function (ev) {
+        if (!WEEK_KINDS[ev.kind]) return false;
+        if (ev.kind === "상장") return true;             /* 상장은 계산기 종목이 아니어도 정보 배지로 */
+        return ev.id && findStock(ev.id);                /* 청약은 계산기 종목만 */
+      })));
+    }
+
+    /* 이틀 연속 청약(예: 수 청약시작 → 목 청약마감)을 같은 종목끼리 세로로 잇는다 */
+    var linkFrom = [], linkTo = [];
+    for (i = 0; i < 4; i++) {
+      evs[i].forEach(function (ev) {
+        if (ev.kind !== "청약시작" || !ev.id) return;
+        var next = evs[i + 1].some(function (n) { return n.kind === "청약마감" && n.id === ev.id && findStock(n.id); });
+        if (!next) return;
+        linkFrom[i] = linkFrom[i] || {};
+        linkTo[i + 1] = linkTo[i + 1] || {};
+        linkFrom[i][ev.id] = true;
+        linkTo[i + 1][ev.id] = true;
       });
-      html += '<div class="wk-day' + (iso === todayIso ? " is-today" : "") + '">' +
+    }
+
+    var html = "";
+    for (i = 0; i < 5; i++) {
+      var d = new Date(start.getTime() + i * WEEK_MS), iso = isoOf(d);
+      var down = linkFrom[i] ? " has-link-down" : "";
+      var up = linkTo[i] ? " has-link-up" : "";
+      html += '<div class="wk-day' + (iso === todayIso ? " is-today" : "") + down + up + '">' +
         '<div class="wk-day-h"><b>' + days[i] + '</b><span>' + mdOf(d) + '</span></div>' +
         '<div class="wk-day-b">' +
-        (evs.length ? evs.map(evHTML).join("") : '<span class="wk-none">청약 없음</span>') +
+        (evs[i].length ? evs[i].map(function (ev) {
+          var opt = {};
+          if (linkFrom[i] && linkFrom[i][ev.id]) opt.link = "a";
+          else if (linkTo[i] && linkTo[i][ev.id] && ev.kind === "청약마감") opt.link = "b";
+          return evHTML(ev, opt);
+        }).join("") : '<span class="wk-none">일정 없음</span>') +
         '</div></div>';
     }
     box.innerHTML = html;
+    drawWeekLinks(box);
     syncStockBadges();
   }
+
+  /* 모바일 세로 리스트: 1일차 배지와 2일차 배지를 실제 위치로 이어 주는 세로 선 */
+  function drawWeekLinks(box) {
+    qsa("#week-cal .wk-link").forEach(function (el) { el.remove(); });
+    if (window.innerWidth > 700) return;
+    var boxRect = box.getBoundingClientRect();
+    qsa("#week-cal .ev.is-link-a[data-stock]").forEach(function (a) {
+      var id = a.getAttribute("data-stock");
+      var b = null;
+      qsa("#week-cal .ev.is-link-b[data-stock]").forEach(function (c) {
+        if (!b && c.getAttribute("data-stock") === id) b = c;
+      });
+      if (!b) return;
+      var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      var h = rb.top - ra.bottom;
+      if (h <= 0) return;
+      var line = document.createElement("span");
+      line.className = "wk-link";
+      line.setAttribute("aria-hidden", "true");
+      line.style.left = (ra.left - boxRect.left + 1) + "px";
+      line.style.top = (ra.bottom - boxRect.top - 1) + "px";
+      line.style.height = (h + 3) + "px";
+      box.appendChild(line);
+    });
+  }
+
+  /* 월간 달력 아래 주별 목록: 청약·상장·환불만 (수요예측·확정가·철회는 달력에서 뺀다) */
+  var MONTH_LIST_KINDS = { "청약시작": 1, "청약마감": 1, "상장": 1, "환불": 1 };
 
   function renderMonthList(events, y, m) {
     var box = $("month-list");
@@ -266,7 +329,7 @@
       var rows = "", dCur = new Date(cursor.getTime());
       while (dCur <= wEnd) {
         var iso = isoOf(dCur);
-        var day = EV_BY_DATE[iso] || [];
+        var day = (EV_BY_DATE[iso] || []).filter(function (ev) { return MONTH_LIST_KINDS[ev.kind]; });
         if (day.length) {
           var lines = day.map(function (ev) {
             return '<div class="ml-ev">' + evHTML(ev) +
@@ -335,12 +398,19 @@
       if (it.end < wsIso || it.start > weIso) return;
       var segS = parseISO(it.start < wsIso ? wsIso : it.start);
       var segE = parseISO(it.end > weIso ? weIso : it.end);
+      var contL = it.start < wsIso, contR = it.end > weIso;
+      /* 주말을 끼는 청약은 토·일 칸을 채우지 않고 금요일·월요일 칸에서 끊는다 */
+      if (it.split) {
+        if (contL) segS = addDays(ws, 1);   /* 월요일부터 */
+        if (contR) segE = addDays(ws, 5);   /* 금요일까지 */
+        if (segS > segE) return;
+      }
       segs.push({
         item: it,
         colStart: segS.getUTCDay(),
         colEnd: segE.getUTCDay(),
-        contL: it.start < wsIso,
-        contR: it.end > weIso
+        contL: contL,
+        contR: contR
       });
     });
     segs.sort(function (a, b) {
@@ -386,8 +456,7 @@
         return;
       }
       var title = it.name + " 청약 " + mdShort(it.start) + "~" + mdShort(it.end);
-      var cls = "mc-bar" + (it.split ? " is-split" : "") + (sg.contL ? " cont-l" : "") + (sg.contR ? " cont-r" : "");
-      var name = '<span class="mc-bar-n">' + esc(it.name) + '</span>';
+      var cls = "mc-bar" + (it.split ? " is-split" : "") + (sg.contL ? " cont-l" : "") + (sg.contR ? " cont-r" : "");      var name = '<span class="mc-bar-n">' + esc(it.name) + '</span>';
       if (it.id && findStock(it.id)) {
         html += '<button type="button" class="' + cls + '"' + style + ' data-stock="' + esc(it.id) + '" data-day="' + it.start +
           '" title="' + esc(title) + '">' + name + '</button>';
@@ -494,8 +563,28 @@
         row.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     }
+    /* 데스크톱 5열: 같은 종목 1·2일차 배지에 마우스를 올리면 둘 다 강조 */
+    var wkBox = $("week-cal");
+    if (wkBox) {
+      wkBox.addEventListener("mouseover", function (e) {
+        var hit = e.target.closest(".ev[data-stock]");
+        var id = hit ? hit.getAttribute("data-stock") : null;
+        qsa("#week-cal .ev").forEach(function (b) {
+          b.classList.toggle("is-peer", !!id && b.getAttribute("data-stock") === id);
+        });
+      });
+      wkBox.addEventListener("mouseleave", function () {
+        qsa("#week-cal .ev.is-peer").forEach(function (b) { b.classList.remove("is-peer"); });
+      });
+    }
     qsa("[data-goto]").forEach(function (b) {
       b.addEventListener("click", function () { showTab(b.getAttribute("data-goto")); });
+    });
+    /* 화면 폭이 바뀌면 세로·가로 배치에 맞춰 주간 달력과 연결선을 다시 그린다 */
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderWeek, 150);
     });
   }
 
