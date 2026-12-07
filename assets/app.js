@@ -213,8 +213,10 @@
     if (b) fillTurnSide("p3-b", b);
     $("p3-split").value = 50;
     $("p3-split-label").textContent = "A 50%";
+    setNum($("p3-ratio"), 1000);
 
     clearPresetHighlight();
+    $("preset-note").textContent = "종목 칩에서 고른 A 종목과, 환불 뒤 이어 탈 수 있는 B 종목으로 자동 채웠습니다.";
     computeDeposit();
     computeProfit();
     computeTurn();
