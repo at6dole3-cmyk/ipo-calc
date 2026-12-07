@@ -290,12 +290,14 @@
   /* 월간 달력: 점 대신 「청약 기간 가로 막대」와 「상장 종목」을 종목명으로 그린다 */
   function addDays(dt, n) { return new Date(dt.getTime() + n * WEEK_MS); }
 
-  /* 주말을 낀 청약은 금요일 칸에서 끊고 월요일 칸에서 다시 잇는다 (토·일에는 청약이 없다) */
-  function weekdayClip(sdt, edt) {
-    var s = new Date(sdt.getTime()), e = new Date(edt.getTime());
-    while (s <= e && (s.getUTCDay() === 0 || s.getUTCDay() === 6)) s = addDays(s, 1);
-    while (e >= s && (e.getUTCDay() === 0 || e.getUTCDay() === 6)) e = addDays(e, -1);
-    return s <= e ? { s: s, e: e } : null;
+  /* 청약 기간이 주말을 끼면 앞 주와 뒷 주에 같은 색 막대로 이어 붙인다 */
+  function spansWeekend(s, e) {
+    var d = parseISO(s), end = parseISO(e);
+    if (!d || !end) return false;
+    for (; d <= end; d = addDays(d, 1)) {
+      if (d.getUTCDay() === 0 || d.getUTCDay() === 6) return true;
+    }
+    return false;
   }
 
   function monthItems() {
@@ -315,7 +317,8 @@
     Object.keys(periods).forEach(function (k) {
       var p = periods[k], a = p.start || p.end, b = p.end || p.start;
       if (!a || !b) return;
-      out.push({ type: "sub", name: p.name, id: p.id, start: a < b ? a : b, end: a < b ? b : a, note: "" });
+      var s0 = a < b ? a : b, e0 = a < b ? b : a;
+      out.push({ type: "sub", name: p.name, id: p.id, start: s0, end: e0, note: "", split: spansWeekend(s0, e0) });
     });
     out.sort(function (a, b) {
       if (a.start !== b.start) return a.start < b.start ? -1 : 1;
@@ -330,13 +333,12 @@
     var segs = [];
     items.forEach(function (it) {
       if (it.end < wsIso || it.start > weIso) return;
-      var rawS = parseISO(it.start < wsIso ? wsIso : it.start);
-      var rawE = parseISO(it.end > weIso ? weIso : it.end);
-      var clip = (it.type === "sub" ? weekdayClip(rawS, rawE) : null) || { s: rawS, e: rawE };
+      var segS = parseISO(it.start < wsIso ? wsIso : it.start);
+      var segE = parseISO(it.end > weIso ? weIso : it.end);
       segs.push({
         item: it,
-        colStart: clip.s.getUTCDay(),
-        colEnd: clip.e.getUTCDay(),
+        colStart: segS.getUTCDay(),
+        colEnd: segE.getUTCDay(),
         contL: it.start < wsIso,
         contR: it.end > weIso
       });
@@ -384,7 +386,7 @@
         return;
       }
       var title = it.name + " 청약 " + mdShort(it.start) + "~" + mdShort(it.end);
-      var cls = "mc-bar" + (sg.contL ? " cont-l" : "") + (sg.contR ? " cont-r" : "");
+      var cls = "mc-bar" + (it.split ? " is-split" : "") + (sg.contL ? " cont-l" : "") + (sg.contR ? " cont-r" : "");
       var name = '<span class="mc-bar-n">' + esc(it.name) + '</span>';
       if (it.id && findStock(it.id)) {
         html += '<button type="button" class="' + cls + '"' + style + ' data-stock="' + esc(it.id) + '" data-day="' + it.start +
