@@ -16,9 +16,22 @@
      limit         일반청약 한도 (증권사별)
      updated       이 데이터의 기준일
    숫자는 확인된 공시 값만 넣고, 발표 전 값은 null로 둡니다.
+
+   「월간 일정」·「주간 달력」 데이터:
+     month         달력 기준 월 ("YYYY-MM")
+     calendar[]    하루 일정 한 건 = { date, kind, name, id, note }
+                     date  "YYYY-MM-DD"
+                     kind  "청약시작" | "청약마감" | "환불" | "상장"
+                           | "수요예측" | "수요예측마감" | "확정공모가" | "철회"
+                     name  종목명
+                     id    계산기 종목 id (stocks의 키). 계산기 종목이 아니면 null
+                     note  공모가·경쟁률·주관사처럼 칸에 함께 보여 줄 짧은 설명
+     withdrawn[]   공모 철회 종목 = { name, date, note }
+   일정은 DART·KIND·38커뮤니케이션 공시로 확인한 값만 넣습니다.
    ───────────────────────────────────────────────────────────── */
 window.IPO_INFO = {
   updated: "2026-12-07",
+  month: "2026-12",
   stocks: {
     davio: {
       summary: "위성·항공·드론 영상을 AI로 분석해 지표 변화를 찾아내는 공간데이터 인텔리전스 기업",
@@ -167,5 +180,71 @@ window.IPO_INFO = {
       offerAmount: 28000000000,
       listing: "상장일 미정"
     }
-  }
+  },
+
+  /* 2026년 12월 일정 — DART 증권신고서·KIND 공모기업현황·38커뮤니케이션 (2026-12-07 확인) */
+  calendar: [
+    { date: "2026-12-01", kind: "청약시작", name: "엔키화이트햇", id: null, note: "16,500원 · 신영증권 · ~12/2" },
+    { date: "2026-12-02", kind: "청약마감", name: "엔키화이트햇", id: null, note: "일반 524:1 · 환불 12/4" },
+    { date: "2026-12-02", kind: "청약시작", name: "우리투자스팩1호", id: null, note: "2,000원 · 우리투자증권 · ~12/3" },
+    { date: "2026-12-02", kind: "수요예측", name: "KTE", id: "kte", note: "~12/8 · NH투자증권" },
+    { date: "2026-12-02", kind: "수요예측", name: "데스틴파워", id: "destin", note: "~12/8 · 한국투자증권" },
+    { date: "2026-12-03", kind: "상장", name: "신영스팩12호", id: null, note: "2,000원 · 신영증권" },
+    { date: "2026-12-03", kind: "청약마감", name: "우리투자스팩1호", id: null, note: "일반 145:1 · 환불 12/7" },
+    { date: "2026-12-03", kind: "수요예측", name: "엠디에스코리아", id: "mds", note: "~12/9 · 미래에셋증권" },
+    { date: "2026-12-03", kind: "수요예측", name: "제논", id: "xenon", note: "~12/9 · 삼성증권" },
+    { date: "2026-12-04", kind: "환불", name: "엔키화이트햇", id: null, note: "배정·환불" },
+    { date: "2026-12-04", kind: "철회", name: "이노보테라퓨틱스", id: null, note: "수요예측 부진으로 공모 철회" },
+    { date: "2026-12-07", kind: "환불", name: "우리투자스팩1호", id: null, note: "배정·환불" },
+    { date: "2026-12-07", kind: "수요예측", name: "이나인페이", id: null, note: "~12/11 · 7,500~10,500원 · 한국투자증권" },
+    { date: "2026-12-07", kind: "철회", name: "마더스제약", id: null, note: "청약 하루 앞두고 철회 (12/8~9 청약 취소)" },
+    { date: "2026-12-08", kind: "수요예측", name: "피지티", id: "pgT", note: "~12/14 · 18,000~20,000원" },
+    { date: "2026-12-08", kind: "확정공모가", name: "다비오", id: "davio", note: "기관 경쟁률·확정가 공고 예정" },
+    { date: "2026-12-08", kind: "확정공모가", name: "인터엑스", id: "interx", note: "기관 경쟁률·확정가 공고 예정" },
+    { date: "2026-12-09", kind: "청약시작", name: "다비오", id: "davio", note: "~12/10 · 대신증권" },
+    { date: "2026-12-09", kind: "청약시작", name: "인터엑스", id: "interx", note: "~12/10 · 한국투자증권" },
+    { date: "2026-12-09", kind: "수요예측마감", name: "KTE", id: "kte", note: "확정가 12/10 공고 예정" },
+    { date: "2026-12-09", kind: "수요예측마감", name: "데스틴파워", id: "destin", note: "확정가 12/10 공고 예정" },
+    { date: "2026-12-09", kind: "수요예측마감", name: "엠디에스코리아", id: "mds", note: "확정가 12/11 공고 예정" },
+    { date: "2026-12-09", kind: "수요예측마감", name: "제논", id: "xenon", note: "확정가 12/11 공고 예정" },
+    { date: "2026-12-10", kind: "청약마감", name: "다비오", id: "davio", note: "16:00 마감 · 환불 12/14" },
+    { date: "2026-12-10", kind: "청약마감", name: "인터엑스", id: "interx", note: "16:00 마감 · 환불 12/14" },
+    { date: "2026-12-10", kind: "확정공모가", name: "데스틴파워", id: "destin", note: "기관 경쟁률·확정가 공고 예정" },
+    { date: "2026-12-10", kind: "확정공모가", name: "KTE", id: "kte", note: "기관 경쟁률·확정가 공고 예정" },
+    { date: "2026-12-11", kind: "상장", name: "엔키화이트햇", id: null, note: "코스닥 · 신영증권" },
+    { date: "2026-12-11", kind: "청약시작", name: "데스틴파워", id: "destin", note: "~12/14 · 한국투자증권" },
+    { date: "2026-12-11", kind: "확정공모가", name: "엠디에스코리아", id: "mds", note: "기관 경쟁률·확정가 공고 예정" },
+    { date: "2026-12-11", kind: "확정공모가", name: "제논", id: "xenon", note: "기관 경쟁률·확정가 공고 예정" },
+    { date: "2026-12-14", kind: "상장", name: "우리투자스팩1호", id: null, note: "코스닥 · 우리투자증권" },
+    { date: "2026-12-14", kind: "환불", name: "다비오", id: "davio", note: "배정·환불" },
+    { date: "2026-12-14", kind: "환불", name: "인터엑스", id: "interx", note: "배정·환불" },
+    { date: "2026-12-14", kind: "청약마감", name: "데스틴파워", id: "destin", note: "16:00 마감 · 환불 12/16" },
+    { date: "2026-12-14", kind: "청약시작", name: "KTE", id: "kte", note: "~12/15 · NH투자증권" },
+    { date: "2026-12-14", kind: "청약시작", name: "엠디에스코리아", id: "mds", note: "~12/15 · 미래에셋증권" },
+    { date: "2026-12-14", kind: "청약시작", name: "제논", id: "xenon", note: "~12/15 · 삼성증권" },
+    { date: "2026-12-15", kind: "청약마감", name: "KTE", id: "kte", note: "16:00 마감 · 환불 12/17" },
+    { date: "2026-12-15", kind: "청약마감", name: "엠디에스코리아", id: "mds", note: "16:00 마감 · 환불 12/17" },
+    { date: "2026-12-15", kind: "청약마감", name: "제논", id: "xenon", note: "16:00 마감 · 환불 12/17" },
+    { date: "2026-12-15", kind: "수요예측마감", name: "피지티", id: "pgT", note: "확정가 12/16 공고 예정" },
+    { date: "2026-12-16", kind: "환불", name: "데스틴파워", id: "destin", note: "배정·환불" },
+    { date: "2026-12-16", kind: "확정공모가", name: "피지티", id: "pgT", note: "기관 경쟁률·확정가 공고 예정" },
+    { date: "2026-12-16", kind: "청약시작", name: "이나인페이", id: null, note: "~12/17 · 한국투자증권" },
+    { date: "2026-12-17", kind: "환불", name: "KTE", id: "kte", note: "배정·환불" },
+    { date: "2026-12-17", kind: "환불", name: "엠디에스코리아", id: "mds", note: "배정·환불" },
+    { date: "2026-12-17", kind: "환불", name: "제논", id: "xenon", note: "배정·환불" },
+    { date: "2026-12-17", kind: "청약시작", name: "피지티", id: "pgT", note: "~12/18 · 한국투자증권" },
+    { date: "2026-12-17", kind: "청약마감", name: "이나인페이", id: null, note: "16:00 마감 · 환불 12/21" },
+    { date: "2026-12-18", kind: "상장", name: "다비오", id: "davio", note: "코스닥 · 대신증권" },
+    { date: "2026-12-18", kind: "청약마감", name: "피지티", id: "pgT", note: "16:00 마감 · 환불 12/22" },
+    { date: "2026-12-21", kind: "상장", name: "인터엑스", id: "interx", note: "코스닥 · 한국투자증권" },
+    { date: "2026-12-21", kind: "환불", name: "이나인페이", id: null, note: "배정·환불" },
+    { date: "2026-12-22", kind: "상장", name: "데스틴파워", id: "destin", note: "코스닥 · 한국투자증권" },
+    { date: "2026-12-22", kind: "환불", name: "피지티", id: "pgT", note: "배정·환불" },
+    { date: "2026-12-29", kind: "상장", name: "피지티", id: "pgT", note: "코스닥 · 한국투자증권" }
+  ],
+
+  withdrawn: [
+    { name: "마더스제약", date: "2026-12-07", note: "수요예측 뒤 공모 철회 · 12/8~9 청약 취소 (DART 철회신고서)" },
+    { name: "이노보테라퓨틱스", date: "2026-12-04", note: "수요예측 부진으로 공모 철회" }
+  ]
 };

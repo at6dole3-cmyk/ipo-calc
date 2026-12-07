@@ -81,7 +81,7 @@
   }
 
   /* ---------- 탭 ---------- */
-  var TAB_NAMES = ["deposit", "profit", "turn", "guide"];
+  var TAB_NAMES = ["deposit", "month", "profit", "turn", "guide"];
   function showTab(name) {
     qsa(".tab").forEach(function (t) {
       var on = t.getAttribute("data-tab") === name;
@@ -147,21 +147,243 @@
     return am[0] === bm[0] ? a + "~" + bm[1] : a + "~" + b;
   }
 
-  function renderStockChips() {
-    var box = $("stock-chips");
-    if (!box || !C.STOCKS) return;
-    var html = "", lastWeek = "";
-    C.STOCKS.forEach(function (s) {
-      if (s.week !== lastWeek) {
-        lastWeek = s.week;
-        html += '<span class="chip-sep">' + s.week + '</span>';
-      }
-      html += '<button type="button" class="chip chip-stock" data-stock="' + s.id + '">' +
-        '<b>' + s.name + '</b>' +
-        '<small>' + rangeLabel(s) + ' · ' + fmtInt(s.price) + '원</small>' +
-        '</button>';
+  /* ---------- 공모주 일정 달력 (assets/ipo-info.js의 calendar) ---------- */
+  var WEEK_MS = 86400000;
+  var EV_KIND = {
+    "청약시작": { cls: "start", short: "청약", dot: "d-start" },
+    "청약마감": { cls: "end", short: "마감", dot: "d-end" },
+    "환불": { cls: "refund", short: "환불", dot: "d-refund" },
+    "상장": { cls: "listing", short: "상장", dot: "d-listing" },
+    "수요예측": { cls: "demand", short: "수요예측", dot: "d-demand" },
+    "수요예측마감": { cls: "demand", short: "수요 마감", dot: "d-demand" },
+    "확정공모가": { cls: "confirm", short: "확정가", dot: "d-confirm" },
+    "철회": { cls: "withdraw", short: "철회", dot: "d-withdraw" }
+  };
+  var EV_ORDER = { "수요예측": 1, "수요예측마감": 2, "확정공모가": 3, "청약시작": 4, "청약마감": 5, "환불": 6, "상장": 7, "철회": 8 };
+  var EV_BY_DATE = {};
+  var weekOffset = 0;
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function parseISO(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || "");
+    return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+  }
+  function isoOf(dt) { return dt.getUTCFullYear() + "-" + pad2(dt.getUTCMonth() + 1) + "-" + pad2(dt.getUTCDate()); }
+  function mdOf(dt) { return (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate(); }
+  function localToday() {
+    var n = new Date();
+    return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()));
+  }
+  function mondayOf(dt) {
+    var dow = dt.getUTCDay();
+    return new Date(dt.getTime() + (dow === 0 ? -6 : 1 - dow) * WEEK_MS);
+  }
+  function sundayOf(dt) {
+    var dow = dt.getUTCDay();
+    return new Date(dt.getTime() + (7 - dow) * WEEK_MS);
+  }
+  function esc(str) {
+    return String(str == null ? "" : str).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
     });
+  }
+
+  function collectCalendar() {
+    EV_BY_DATE = {};
+    var list = (window.IPO_INFO && window.IPO_INFO.calendar) || [];
+    list.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return (EV_ORDER[a.kind] || 9) - (EV_ORDER[b.kind] || 9);
+    }).forEach(function (ev) {
+      if (!EV_BY_DATE[ev.date]) EV_BY_DATE[ev.date] = [];
+      EV_BY_DATE[ev.date].push(ev);
+    });
+  }
+
+  function evHTML(ev) {
+    var meta = EV_KIND[ev.kind] || { cls: "etc", short: ev.kind };
+    var pick = ev.id && findStock(ev.id) ? true : false;
+    var title = ev.name + " · " + ev.kind + (ev.note ? " · " + ev.note : "");
+    var inner = '<em>' + esc(meta.short) + '</em><b>' + esc(ev.name) + '</b>';
+    if (pick) {
+      return '<button type="button" class="ev ev-' + meta.cls + '" data-stock="' + ev.id + '" title="' + esc(title) + '">' + inner + '</button>';
+    }
+    return '<span class="ev ev-' + meta.cls + '" title="' + esc(title) + '">' + inner + '</span>';
+  }
+
+  function syncStockBadges() {
+    var id = currentStock ? currentStock.id : null;
+    qsa(".ev[data-stock]").forEach(function (b) {
+      b.classList.toggle("is-sel", b.getAttribute("data-stock") === id);
+    });
+  }
+
+  function renderWeek() {
+    var base = mondayOf(localToday());
+    qsa(".wk-btn").forEach(function (b) {
+      var off = +b.getAttribute("data-week") || 0;
+      var on = off === weekOffset;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      var em = b.querySelector("em");
+      if (em) {
+        var ws = new Date(base.getTime() + off * 7 * WEEK_MS);
+        em.textContent = mdOf(ws) + "~" + mdOf(new Date(ws.getTime() + 4 * WEEK_MS));
+      }
+    });
+
+    var box = $("week-cal");
+    if (!box) return;
+    var start = new Date(base.getTime() + weekOffset * 7 * WEEK_MS);
+    var todayIso = isoOf(localToday());
+    var days = ["월", "화", "수", "목", "금"];
+    var html = "";
+    for (var i = 0; i < 5; i++) {
+      var d = new Date(start.getTime() + i * WEEK_MS), iso = isoOf(d);
+      var evs = EV_BY_DATE[iso] || [];
+      html += '<div class="wk-day' + (iso === todayIso ? " is-today" : "") + '">' +
+        '<div class="wk-day-h"><b>' + days[i] + '</b><span>' + mdOf(d) + '</span></div>' +
+        '<div class="wk-day-b">' +
+        (evs.length ? evs.map(evHTML).join("") : '<span class="wk-none">일정 없음</span>') +
+        '</div></div>';
+    }
     box.innerHTML = html;
+    syncStockBadges();
+  }
+
+  function renderMonthList(events, y, m) {
+    var box = $("month-list");
+    if (!box) return;
+    var start = new Date(Date.UTC(y, m - 1, 1));
+    var end = new Date(Date.UTC(y, m, 1));
+    var html = "", cursor = start, guard = 0;
+    while (cursor < end && guard++ < 8) {
+      var wEnd = sundayOf(cursor);
+      if (wEnd >= end) wEnd = new Date(end.getTime() - WEEK_MS);
+      var from = isoOf(cursor), to = isoOf(wEnd);
+      var rows = "", dCur = new Date(cursor.getTime());
+      while (dCur <= wEnd) {
+        var iso = isoOf(dCur);
+        var day = EV_BY_DATE[iso] || [];
+        if (day.length) {
+          var lines = day.map(function (ev) {
+            return '<div class="ml-ev">' + evHTML(ev) +
+              (ev.note ? '<span class="ml-note">' + esc(ev.note) + '</span>' : "") + '</div>';
+          }).join("");
+          rows += '<div class="ml-row" id="day-' + iso + '">' +
+            '<div class="ml-date"><b>' + mdOf(dCur) + '</b><em>' + dateLabel(iso).wd + '</em></div>' +
+            '<div class="ml-evs">' + lines + '</div></div>';
+        }
+        dCur = new Date(dCur.getTime() + WEEK_MS);
+      }
+      if (rows) {
+        html += '<div class="ml-week"><h3>' + mdOf(cursor) + " ~ " + mdOf(wEnd) + '</h3>' + rows + '</div>';
+      }
+      cursor = new Date(wEnd.getTime() + WEEK_MS);
+    }
+    box.innerHTML = html || '<p class="hint">이 달에 등록된 일정이 없습니다.</p>';
+    syncStockBadges();
+  }
+
+  function renderMonth() {
+    var grid = $("month-grid");
+    if (!grid) return;
+    var info = window.IPO_INFO || {};
+    var ym = /^(\d{4})-(\d{2})$/.exec(info.month || "");
+    if (!ym) { grid.innerHTML = ""; return; }
+    var y = +ym[1], m = +ym[2];
+    var first = new Date(Date.UTC(y, m - 1, 1));
+    var lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var lead = first.getUTCDay();
+    var todayIso = isoOf(localToday());
+    var html = "", i, d;
+
+    for (i = 0; i < lead; i++) html += '<div class="mc-cell is-empty" aria-hidden="true"></div>';
+
+    for (d = 1; d <= lastDay; d++) {
+      var dt = new Date(Date.UTC(y, m - 1, d));
+      var iso = isoOf(dt);
+      var evs = EV_BY_DATE[iso] || [];
+      var dow = (lead + d - 1) % 7;
+      var cls = "mc-cell" + (dow === 0 ? " is-sun" : "") + (dow === 6 ? " is-sat" : "") +
+        (evs.length ? " has-ev" : "") + (iso === todayIso ? " is-today" : "");
+      if (!evs.length) {
+        html += '<div class="' + cls + '"><span class="mc-num">' + d + '</span></div>';
+        continue;
+      }
+      var dots = [], seen = {};
+      evs.forEach(function (ev) {
+        var k = (EV_KIND[ev.kind] || {}).dot || "d-etc";
+        if (!seen[k]) { seen[k] = true; dots.push('<i class="dot ' + k + '"></i>'); }
+      });
+      var more = dots.length > 4 ? '<i class="dot-more">+' + (dots.length - 4) + '</i>' : "";
+      html += '<button type="button" class="' + cls + '" data-day="' + iso + '" aria-label="' + mdOf(dt) + ' 일정 ' + evs.length + '건">' +
+        '<span class="mc-num">' + d + '</span><span class="mc-dots">' + dots.slice(0, 4).join("") + more + '</span>' +
+        (evs.length > 1 ? '<span class="mc-n">' + evs.length + '</span>' : '') + '</button>';
+    }
+    grid.innerHTML = html;
+
+    var all = [];
+    Object.keys(EV_BY_DATE).forEach(function (k) { all = all.concat(EV_BY_DATE[k]); });
+    renderMonthList(all, y, m);
+  }
+
+  function flashDash() {
+    var dash = qs(".dash");
+    if (!dash) return;
+    dash.classList.remove("is-hit");
+    void dash.offsetWidth;
+    dash.classList.add("is-hit");
+    setTimeout(function () { dash.classList.remove("is-hit"); }, 1600);
+    dash.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function pickStock(id) {
+    var onCalc = !$("panel-deposit").hidden;
+    selectStock(id);
+    if (!onCalc) {
+      showTab("deposit");
+      setTimeout(flashDash, 120);
+    } else {
+      setTimeout(flashDash, 20);
+    }
+  }
+
+  function bindCalendar() {
+    qsa(".wk-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var off = +b.getAttribute("data-week") || 0;
+        if (off === weekOffset) return;
+        weekOffset = off;
+        renderWeek();
+      });
+    });
+    ["week-cal", "month-list"].forEach(function (id) {
+      var box = $(id);
+      if (!box) return;
+      box.addEventListener("click", function (e) {
+        var btn = e.target.closest(".ev[data-stock]");
+        if (!btn) return;
+        pickStock(btn.getAttribute("data-stock"));
+      });
+    });
+    var grid = $("month-grid");
+    if (grid) {
+      grid.addEventListener("click", function (e) {
+        var cell = e.target.closest(".mc-cell[data-day]");
+        if (!cell) return;
+        var row = $("day-" + cell.getAttribute("data-day"));
+        if (!row) return;
+        row.classList.remove("is-hit");
+        void row.offsetWidth;
+        row.classList.add("is-hit");
+        setTimeout(function () { row.classList.remove("is-hit"); }, 1600);
+        row.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+    qsa("[data-goto]").forEach(function (b) {
+      b.addEventListener("click", function () { showTab(b.getAttribute("data-goto")); });
+    });
   }
 
   function findStock(id) {
@@ -252,9 +474,7 @@
     if (!s) return;
     currentStock = s;
 
-    qsa("#stock-chips .chip").forEach(function (b) {
-      b.classList.toggle("is-on", b.getAttribute("data-stock") === id);
-    });
+    syncStockBadges();
 
     var info = infoFor(s.id);
     var ratio0 = info && typeof info.retailComp === "number" && info.retailComp > 0 ? info.retailComp : 1000;
@@ -321,14 +541,6 @@
   }
 
   function bindOneTouch() {
-    var stockBox = $("stock-chips");
-    if (stockBox) {
-      stockBox.addEventListener("click", function (e) {
-        var btn = e.target.closest(".chip");
-        if (!btn) return;
-        selectStock(btn.getAttribute("data-stock"));
-      });
-    }
     var cashBox = $("cash-chips");
     if (cashBox) {
       cashBox.addEventListener("click", function (e) {
@@ -890,8 +1102,11 @@
 
   /* ================= 초기 실행 ================= */
   bindOneTouch();
+  bindCalendar();
   applyConfirmedPrices();
-  renderStockChips();
+  collectCalendar();
+  renderWeek();
+  renderMonth();
   setMode("cash");
   selectStock("davio");
   applyPreset(0);

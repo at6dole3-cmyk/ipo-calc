@@ -3,41 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>공모주 청약 계산기 · 증거금·비례배정·수익률 한 번에</title>
-<meta name="description" content="공모주 청약 증거금과 균등·비례 배정 예상 주수를 바로 계산하고, 손익분기 매도가와 따블·따따블 수익률표, 청약 환불금으로 다음 종목까지 이어가는 자금 회전 계획까지 한 화면에서 확인하세요. 무료.">
-<meta name="keywords" content="공모주 청약 계산기,공모주 증거금,비례배정,균등배정,공모주 수익률,따따블,손익분기,청약 환불일,공모주 자금회전">
+<title>원터치 공모주 청약 계산기 · 주간·월간 달력</title>
+<meta name="description" content="주간·월간 달력에서 공모주를 고르면 필요 증거금·배정 주수·손익분기·따따블 수익이 바로 계산됩니다. 기업 정보와 의무보유확약, 청약 환불금 자금 회전, 공모주 입문 안내까지 한 화면에서. 무료.">
+<meta name="keywords" content="공모주 청약 계산기,공모주 일정,공모주 달력,주간 공모주,월간 공모주,공모주 증거금,비례배정,균등배정,공모주 수익률,따따블,손익분기,청약 환불일,공모주 자금회전">
 <meta name="author" content="공모주 청약 계산기">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://at6dole3-cmyk.github.io/ipo-calc/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="공모주 청약 계산기">
-<meta property="og:title" content="공모주 청약 계산기 · 증거금·비례배정·수익률">
-<meta property="og:description" content="증거금과 배정 예상 주수, 손익분기 매도가, 따따블 수익률표, 환불금 연계 자금 회전까지 한 화면에서 계산합니다.">
+<meta property="og:title" content="원터치 공모주 청약 계산기 · 주간·월간 달력 자동 계산">
+<meta property="og:description" content="달력에서 종목 선택 · 필요 증거금 · 배정 · 손익분기 · 따따블. 주간·월간 일정과 기업정보·확약, 자금 회전, 공모주 안내까지 한 화면에서.">
 <meta property="og:url" content="https://at6dole3-cmyk.github.io/ipo-calc/">
 <meta property="og:image" content="https://at6dole3-cmyk.github.io/ipo-calc/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="공모주 청약 계산기 · 증거금·비례배정·수익률">
-<meta name="twitter:description" content="증거금·배정 예상·손익분기 매도가·따따블 수익률표·자금 회전까지 한 화면에서.">
+<meta name="twitter:title" content="원터치 공모주 청약 계산기 · 주간·월간 달력">
+<meta name="twitter:description" content="달력에서 종목 선택 · 필요 증거금 · 배정 · 손익분기 · 따따블. 주간·월간 일정과 자금 회전까지 한 화면에서.">
 <meta name="twitter:image" content="https://at6dole3-cmyk.github.io/ipo-calc/assets/og-image.png">
 <meta name="theme-color" content="#0b1729">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="stylesheet" href="assets/style.css?v=9">
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
   "@type":"WebApplication",
-  "name":"공모주 청약 계산기",
+  "name":"원터치 공모주 청약 계산기",
   "url":"https://at6dole3-cmyk.github.io/ipo-calc/",
   "applicationCategory":"FinanceApplication",
   "operatingSystem":"Any",
   "inLanguage":"ko",
-  "description":"공모주 청약 증거금·균등·비례 배정 예상 주수, 손익분기 매도가와 따따블 수익률표, 청약 환불금 연계 자금 회전을 계산하는 무료 웹 계산기",
+  "description":"주간·월간 일정 달력에서 공모주를 고르면 청약 증거금·균등·비례 배정 예상 주수, 손익분기 매도가와 따따블 수익률, 환불금 연계 자금 회전을 바로 계산하는 무료 웹 계산기",
   "offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},
-  "featureList":["청약 증거금 계산","비례배정 예상 주수","손익분기 매도가","목표 수익률표","환불금 연계 자금 회전"]
+  "featureList":["주간·월간 공모주 일정","청약 증거금 계산","비례배정 예상 주수","손익분기 매도가","목표 수익률표","환불금 연계 자금 회전","공모주 입문 안내"]
 }
 </script>
 <script type="application/ld+json">
@@ -68,10 +68,11 @@
       </span>
     </a>
     <nav class="tabs" role="tablist" aria-label="계산기 메뉴">
-      <button class="tab is-active" role="tab" aria-selected="true" aria-controls="panel-deposit" data-tab="deposit">증거금·배정</button>
+      <button class="tab is-active" role="tab" aria-selected="true" aria-controls="panel-deposit" data-tab="deposit">계산기</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-month" data-tab="month">월간 일정</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="panel-profit" data-tab="profit">수익률</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="panel-turn" data-tab="turn">자금 회전</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-guide" data-tab="guide">이용 안내</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-guide" data-tab="guide">공모주란?</button>
     </nav>
   </div>
 </header>
@@ -82,13 +83,27 @@
   <section id="panel-deposit" class="view is-active" role="tabpanel" aria-label="증거금·배정 계산기">
     <div class="ot-hero">
       <div class="wrap">
-        <p class="eyebrow">원터치 자동 계산 · 2026년 12월 2주차</p>
+        <p class="eyebrow">원터치 자동 계산 · 2026년 12월</p>
         <h1>종목 하나, 자금 하나 — <span class="hl">나머지는 자동</span></h1>
-        <p class="lead">아래 종목 칩과 가용 자금 버튼만 누르면 증거금·배정·환불금·손익분기·따블 수익까지 바로 다시 계산됩니다.</p>
+        <p class="lead">주간 달력에서 종목을 누르고 가용 자금만 고르면 증거금·배정·환불금·손익분기·따블 수익까지 바로 다시 계산됩니다.</p>
 
-        <div class="ot-block">
-          <div class="ot-label"><b>① 종목</b><span>실제 청약 일정 · 확정 전 종목은 희망밴드 상단</span></div>
-          <div class="ot-chips" id="stock-chips" role="group" aria-label="공모주 종목 선택"></div>
+        <div class="ot-block wk-block">
+          <div class="wk-top">
+            <div class="ot-label"><b>① 종목 · 일정</b><span>배지를 누르면 바로 선택 · 확정 전 종목은 희망밴드 상단</span></div>
+            <div class="wk-switch" role="group" aria-label="주 선택">
+              <button type="button" class="wk-btn is-on" data-week="0" aria-pressed="true">이번 주 <em>12/7~12/11</em></button>
+              <button type="button" class="wk-btn" data-week="1" aria-pressed="false">다음 주 <em>12/14~12/18</em></button>
+            </div>
+          </div>
+          <div class="wk-cal" id="week-cal" aria-live="polite"></div>
+          <div class="wk-legend" aria-hidden="true">
+            <span><i class="lg d-start"></i>청약 시작</span>
+            <span><i class="lg d-end"></i>청약 마감</span>
+            <span><i class="lg d-refund"></i>환불</span>
+            <span><i class="lg d-list"></i>상장</span>
+            <span><i class="lg d-demand"></i>수요예측</span>
+            <span><i class="lg d-confirm"></i>확정 공모가</span>
+          </div>
         </div>
 
         <div class="ot-block">
@@ -106,7 +121,7 @@
           </div>
         </div>
 
-        <p class="ot-note">마더스제약·이노보테라퓨틱스는 공모 철회로 목록에서 뺐습니다. 확정 공모가 발표 전 종목은 희망밴드 상단으로 계산합니다.</p>
+        <p class="ot-note">마더스제약(12/7)·이노보테라퓨틱스(12/4)는 공모 철회로 목록에서 뺐습니다. 확정 공모가 발표 전 종목은 희망밴드 상단으로 계산합니다.</p>
       </div>
     </div>
 
@@ -355,6 +370,44 @@
     </div>
   </section>
 
+  <!-- ================= 월간 일정 ================= -->
+  <section id="panel-month" class="view" role="tabpanel" aria-label="2026년 12월 공모주 월간 일정" hidden>
+    <div class="hero-sm">
+      <div class="wrap">
+        <p class="eyebrow">2026년 12월 · DART · KIND 기준</p>
+        <h1>이번 달 공모주 <span class="hl">한 달 달력</span></h1>
+        <p class="lead">수요예측부터 청약·환불·상장까지 12월 일정을 한눈에. 청약 종목을 누르면 계산기 탭으로 넘어가 바로 계산합니다.</p>
+      </div>
+    </div>
+
+    <div class="wrap month-wrap">
+      <section class="panel month-card" aria-label="2026년 12월 달력">
+        <div class="month-head">
+          <h2>2026년 12월</h2>
+          <div class="month-legend">
+            <span><i class="lg d-start"></i>청약 시작</span>
+            <span><i class="lg d-end"></i>청약 마감</span>
+            <span><i class="lg d-refund"></i>환불</span>
+            <span><i class="lg d-list"></i>상장</span>
+            <span><i class="lg d-demand"></i>수요예측</span>
+            <span><i class="lg d-confirm"></i>확정 공모가</span>
+            <span><i class="lg d-withdraw"></i>철회</span>
+          </div>
+        </div>
+        <div class="mc-head" aria-hidden="true">
+          <span class="is-sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="is-sat">토</span>
+        </div>
+        <div class="mc-grid" id="month-grid"></div>
+      </section>
+
+      <section class="panel month-list-card" aria-label="12월 일정 목록">
+        <div class="month-list" id="month-list"></div>
+      </section>
+
+      <p class="month-note">일정은 DART 증권신고서·KIND 공모기업현황·38커뮤니케이션을 2026-12-07에 확인한 값입니다. 태석광학·씨아이에스케미칼·범한메카텍은 2027년 1~2월로 일정이 넘어가 12월 달력에서 뺐습니다. 정정 신고서에 따라 날짜가 바뀔 수 있으니 청약 전 주관사 공지를 확인하세요.</p>
+    </div>
+  </section>
+
   <!-- ================= 수익률 ================= -->
   <section id="panel-profit" class="view" role="tabpanel" aria-label="수익률·손익분기 계산기" hidden>
     <div class="hero-sm">
@@ -540,36 +593,71 @@
     </div>
   </section>
 
-  <!-- ================= 이용 안내 ================= -->
-  <section id="panel-guide" class="view" role="tabpanel" aria-label="이용 안내" hidden>
+  <!-- ================= 공모주란? ================= -->
+  <section id="panel-guide" class="view" role="tabpanel" aria-label="공모주란? 입문 안내" hidden>
     <div class="hero-sm">
       <div class="wrap">
-        <p class="eyebrow">읽어 두면 좋은 것</p>
-        <h1>계산기가 쓰는 <span class="hl">숫자의 근거</span></h1>
-        <p class="lead">증거금, 균등·비례배정, 따블·따따블, 환불일까지 실제 청약 구조 그대로 설명합니다.</p>
+        <p class="eyebrow">처음이어도 한눈에</p>
+        <h1>공모주, <span class="hl">이렇게 사고 이렇게 받습니다</span></h1>
+        <p class="lead">비상장 기업이 상장하며 처음 파는 주식이 공모주입니다. 수요예측 → 확정 공모가 → 청약 → 환불 → 상장까지 순서와 숫자를 정리했습니다.</p>
       </div>
     </div>
 
     <div class="wrap guide">
       <article class="panel">
-        <h2>1. 증거금은 청약 금액의 절반</h2>
-        <p>증거금 = <b>청약 주수 × 공모가 × 증거금률</b>입니다. 일반청약자 증거금률은 대부분 50%라서, 공모가 1만 원짜리를 100주 청약하면 50만 원을 넣습니다. 증권사·종목별로 100%를 요구하는 경우도 있으니 청약 전 투자설명서의 증거금률을 확인하세요.</p>
-        <p>청약 주수는 증권사가 정한 최소 청약 주수(보통 10주)의 배수로 넣습니다. 최소 주수보다 적으면 접수가 되지 않습니다.</p>
+        <h2>1. 공모주가 뭐예요?</h2>
+        <p>공모주는 아직 증시에 상장하지 않은 기업이 <b>상장(IPO)</b>을 준비하며 일반 투자자에게 처음 파는 주식입니다. 회사는 이 돈으로 설비·연구개발 자금을 마련하고, 투자자는 상장 뒤 시장 가격과 공모가의 차이를 노립니다.</p>
+        <p>사고 싶은 사람은 주관 증권사 계좌로 <b>청약</b>합니다. 청약은 “이 가격에 이만큼 사겠다”는 주문이고, 신청이 몰리면 추첨·비례로 나눠 받습니다. 공모가보다 상장일 가격이 높아야 수익이 나고, 낮으면 손실이 납니다.</p>
+        <div class="guide-cta">
+          <button class="btn btn-primary btn-sm" type="button" data-goto="deposit">계산기에서 종목 보기 →</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-goto="month">12월 일정 보기 →</button>
+        </div>
 
-        <h2>2. 배정은 균등 + 비례</h2>
-        <p>일반청약자 몫은 절반 이상을 <b>균등배정</b>으로 모든 청약자에게 똑같이 나누고, 나머지를 <b>비례배정</b>으로 청약 주수에 따라 나눕니다. 그래서 1주만 청약해도 균등 몫으로 1주 안팎을 받을 수 있고, 크게 넣을수록 비례 몫이 늘어납니다.</p>
-        <p>비례배정 예상 주수는 <b>내 청약 주수 × (1 − 균등 비중) ÷ 경쟁률</b>로 계산합니다. 경쟁률 1,000:1에 1,000주를 청약하면 비례 몫은 0.5주 수준입니다. 여기에 사사오입(0.5 이상이면 1주)과 절사(버림)를 함께 표시해, 실제 배정이 어느 쪽에 가까운지 볼 수 있게 했습니다.</p>
-        <p>계산기의 <b>추가납입 경계선</b>은 한 주를 더 받기 위해 청약을 얼마나 더 넣어야 하는지를 알려 줍니다. 경쟁률이 높을수록 이 경계가 빠르게 멀어집니다.</p>
+        <h2>2. 일정은 다섯 단계</h2>
+        <ol class="tl-steps">
+          <li><b>수요예측</b><span>2~5영업일. 기관이 가격과 수량을 제시하고, 여기서 기관 경쟁률·의무보유확약이 나옵니다.</span></li>
+          <li><b>공모가 확정</b><span>청약 전에 공고합니다. 희망밴드 상단에서 정해지면 수요가 강했다는 뜻입니다.</span></li>
+          <li><b>청약 2일</b><span>한 종목은 증권사 한 곳에서만. 보통 마감일 16:00까지, 증거금은 청약 금액의 50%입니다.</span></li>
+          <li><b>배정 · 환불</b><span>청약 마감 뒤 영업일 이틀 안팎(T+2). 납입일과 같은 날 배정분을 뺀 증거금이 환불됩니다.</span></li>
+          <li><b>상장</b><span>보통 청약 1~2주 뒤. 상장일 가격제한폭은 공모가의 60~400%입니다.</span></li>
+        </ol>
 
-        <h2>3. 따블은 2배, 따따블은 4배</h2>
-        <p>따블은 공모가의 2배(+100%), 따따블은 4배(+300%)입니다. 상장일 가격제한폭은 공모가의 60~400%로 정해져 있어서, 따따블이 상장일에 오를 수 있는 최대치입니다. 첫날 400%까지 오른 뒤 다음 날부터는 정상 가격제한폭(±30%)이 적용됩니다.</p>
+        <h2>3. 돈은 얼마나 넣나요 — 증거금 50%</h2>
+        <p>증거금 = <b>청약 주수 × 공모가 × 증거금률</b>입니다. 일반청약자 증거금률은 대부분 50%라서, 공모가 1만 원짜리 100주를 청약하면 50만 원을 넣습니다. 청약 주수는 증권사가 정한 최소 주수(보통 10주, 종목에 따라 20·50주)의 배수로 넣습니다.</p>
+        <div class="table-wrap">
+          <table class="guide-table">
+            <thead><tr><th scope="col">구분</th><th scope="col">균등 배정</th><th scope="col">비례 배정</th></tr></thead>
+            <tbody>
+              <tr><td>몫</td><td>일반청약자 물량의 50% 이상</td><td>나머지 물량</td></tr>
+              <tr><td>방식</td><td>청약자 모두 똑같이</td><td>청약 주수에 비례</td></tr>
+              <tr><td>예시</td><td>1주만 청약해도 1주 안팎</td><td>경쟁률 1,000:1이면 1,000주에 0.5주</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">그래서 소액은 균등 몫이 전부이고, 크게 넣을수록 비례 몫이 붙습니다. 계산기는 두 몫을 나눠 보여 주고, 한 주 더 받는 데 필요한 추가 증거금(추가납입 경계선)까지 계산합니다.</p>
 
-        <h2>4. 수수료는 두 번 나갑니다</h2>
-        <p>청약할 때 증권사 청약 수수료(보통 2,000원, 종목 1건 기준)가 붙고, 매도할 때 매도 수수료와 유관기관제비용(약 0.015%)이 붙습니다. 배정 주수가 적을수록 수수료가 수익률을 크게 깎기 때문에, 손익분기 매도가는 1주만 배정됐을 때 특히 높아집니다.</p>
+        <h2>4. 실전 체크포인트 3가지</h2>
+        <div class="cp-grid">
+          <div class="cp"><b>기관 경쟁률</b><p>높을수록 기관 수요가 강했다는 뜻입니다. 다만 1,000:1을 넘으면 변별력이 약해지므로, 확정 공모가가 밴드 상단인지·하단인지와 함께 봅니다.</p></div>
+          <div class="cp"><b>의무보유확약</b><p>기관이 15일~6개월 동안 팔지 않겠다고 약속한 비율입니다. 높을수록 상장 직후 매물이 적습니다. ‘확약 신청’과 실제 ‘확약 배정’은 다를 수 있습니다.</p></div>
+          <div class="cp"><b>상장 직후 유통가능금액</b><p>보호예수에 묶이지 않아 바로 팔 수 있는 물량입니다. 비율과 금액이 클수록 상장 당일 매물 부담이 큽니다. 계산기 종목 카드에 비율·금액을 함께 표시합니다.</p></div>
+        </div>
 
-        <h2>5. 환불일이 자금 회전의 전부</h2>
-        <p>배정받지 못한 증거금은 납입일과 같은 날 환불됩니다. 보통 청약 마감 뒤 영업일 기준 이틀 안팎이고, 증권사 안내와 투자설명서에 적힌 환불일이 기준입니다. 환불일이 다음 종목의 청약 마감일보다 앞서면 같은 돈으로 두 종목을 이어서 청약할 수 있습니다.</p>
-        <p>환불일과 마감일이 같은 날이면, 환불금이 마감 시간 뒤에 들어오는 경우가 많아 안전하지 않습니다. 하루 이상 여유를 두는 편이 좋습니다.</p>
+        <h2>5. 계산기가 쓰는 숫자의 근거</h2>
+        <h3>증거금과 최소 주수</h3>
+        <p>증거금 = 청약 주수 × 공모가 × 증거금률. 일반청약자는 대부분 50%이고, 증권사·종목별로 100%를 요구하는 경우도 있으니 청약 전 투자설명서를 확인하세요.</p>
+
+        <h3>균등 + 비례 배정</h3>
+        <p>비례배정 예상 주수는 <b>내 청약 주수 × (1 − 균등 비중) ÷ 경쟁률</b>입니다. 경쟁률 1,000:1에 1,000주를 청약하면 비례 몫은 0.5주 수준이고, 사사오입(0.5 이상이면 1주)과 절사(버림)를 함께 표시해 실제 배정이 어느 쪽에 가까운지 보여 줍니다.</p>
+
+        <h3>따블은 2배, 따따블은 4배</h3>
+        <p>따블은 공모가의 2배(+100%), 따따블은 4배(+300%)입니다. 상장일 가격제한폭이 공모가의 60~400%라서 따따블이 첫날 오를 수 있는 최대치이고, 다음 날부터는 ±30%가 적용됩니다.</p>
+
+        <h3>수수료는 두 번 나갑니다</h3>
+        <p>청약할 때 증권사 청약 수수료(보통 2,000원, 종목 1건)가, 매도할 때 매도 수수료와 유관기관제비용(약 0.015%)이 붙습니다. 배정 주수가 적을수록 수수료가 수익률을 크게 깎습니다.</p>
+
+        <h3>환불일이 자금 회전의 전부</h3>
+        <p>배정받지 못한 증거금은 납입일과 같은 날 환불됩니다. 환불일이 다음 종목의 청약 마감일보다 앞서면 같은 돈으로 두 종목을 이어서 청약할 수 있습니다. 같은 날이면 환불이 마감 뒤에 들어오는 경우가 많아 하루 이상 여유를 두는 편이 좋습니다.</p>
 
         <h2>자주 묻는 질문</h2>
         <details><summary>공모주 청약 증거금은 얼마인가요?</summary><p>증거금은 청약 주수 × 공모가 × 증거금률입니다. 일반청약자 증거금률은 대부분 50%라서, 1만 원짜리 공모주를 100주 청약하면 50만 원이 필요합니다.</p></details>
@@ -604,7 +692,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/calc.js?v=3"></script>
-<script src="assets/ipo-info.js?v=1"></script>
-<script src="assets/app.js?v=8"></script>
+<script src="assets/ipo-info.js?v=2"></script>
+<script src="assets/app.js?v=10"></script>
 </body>
 </html>
