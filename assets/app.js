@@ -194,7 +194,7 @@
       note.textContent = "";
     } else if (th) {
       bar.style.width = Math.round(th.progress * 100) + "%";
-      note.textContent = "한 주 더 받는 경계까지 " + Math.round(th.progress * 100) + "% 지났습니다.";
+      note.textContent = "다음 한 주 배정까지 " + (100 - Math.round(th.progress * 100)) + "% 남았습니다.";
     } else {
       bar.style.width = "0%";
       note.textContent = "";
@@ -451,10 +451,12 @@
     var note = $("r3-note");
     note.className = "callout";
     if (r.mode === "chain") {
+      var availB = r.a.refund + r.a.spare;
       note.classList.add("ok");
-      note.innerHTML = a.name + " 환불금 <b>" + C.shortWon(r.a.refund) + "</b>으로 " + b.name + " <b>" +
-        fmtInt(r.b.shares) + "주</b>(증거금 " + C.shortWon(r.b.deposit) + ")를 청약할 수 있습니다. " +
-        (r.a.spare > 0 ? "A에서 쓰고 남은 <b>" + C.shortWon(r.a.spare) + "</b>도 함께 보태면 더 넣을 수 있습니다." : "");
+      note.innerHTML = a.name + " 환불금 <b>" + C.shortWon(r.a.refund) + "</b>" +
+        (r.a.spare > 0 ? "과 쓰고 남은 <b>" + C.shortWon(r.a.spare) + "</b>, 합쳐 <b>" + C.shortWon(availB) + "</b>으로 " : "으로 ") +
+        b.name + " <b>" + fmtInt(r.b.shares) + "주</b>(증거금 " + C.shortWon(r.b.deposit) + ")를 청약할 수 있습니다." +
+        (r.b.spare > 0 ? " " + b.name + "에서 " + C.shortWon(r.b.spare) + "이 남습니다." : "");
     } else if (r.mode === "edge" || r.mode === "overlap") {
       var short = Math.max(0, r.needBoth - cash);
       note.innerHTML = "A " + C.shortWon(r.a.deposit) + " (" + fmtInt(r.a.shares) + "주) + B " +
@@ -553,6 +555,7 @@
 
   /* ================= 초기 실행 ================= */
   setMode("cash");
+  $("preset-note").textContent = C.PRESETS[0].note;
   computeDeposit();
   computeProfit();
   computeTurn();
