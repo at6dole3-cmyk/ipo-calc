@@ -170,6 +170,67 @@
     return out;
   }
 
+  /* ---------- 종목별 기업·공모 정보 (assets/ipo-info.js) ---------- */
+  function infoFor(id) {
+    var info = window.IPO_INFO;
+    return info && info.stocks ? (info.stocks[id] || null) : null;
+  }
+
+  function eok(v) {
+    if (!(v > 0)) return "–";
+    return (Math.round(v / 1e7) / 10).toLocaleString("ko-KR") + "억 원";
+  }
+
+  function renderCompanyInfo(s) {
+    var card = $("company-card");
+    if (!card) return;
+    var info = infoFor(s.id);
+    if (!info) { card.hidden = true; return; }
+    card.hidden = false;
+
+    $("cc-name").textContent = s.name;
+    $("cc-market").textContent = info.market || "코스닥";
+    $("cc-summary").textContent = info.summary || "";
+    $("cc-business").textContent = info.business || "";
+
+    $("cc-band").textContent = info.band || "–";
+    $("cc-confirmed").textContent = typeof info.confirmed === "number" && info.confirmed > 0
+      ? "확정 " + fmtInt(info.confirmed) + "원"
+      : "확정: 수요예측 발표 전" + (info.confirmedAt ? " (" + info.confirmedAt + ")" : "");
+
+    var hasInst = typeof info.instComp === "number" && info.instComp > 0;
+    $("cc-inst").textContent = hasInst ? fmtInt(info.instComp) + " : 1" : "발표 예정";
+    $("cc-inst-note").textContent = hasInst ? "수요예측 결과 확정" : (info.instCompAt || "수요예측 결과 공시 후");
+
+    var hasLock = typeof info.lockup === "number";
+    $("cc-lockup").textContent = hasLock
+      ? (String(Math.round(info.lockup * 10) / 10) + "%")
+      : "발표 예정";
+    $("cc-lockup-note").textContent = hasLock ? "참여 수량 기준" : (info.lockupAt || "수요예측 결과 공시 후");
+
+    var hasRetail = typeof info.retailComp === "number" && info.retailComp > 0;
+    $("cc-retail").textContent = hasRetail ? fmtInt(info.retailComp) + " : 1" : "청약 마감 후 반영";
+    $("cc-retail-note").textContent = hasRetail
+      ? "실제 경쟁률 · 계산기에 자동 반영"
+      : (info.retailClosed ? info.retailClosed + " · 계산은 예상 1,000:1" : "계산은 예상 1,000:1");
+
+    var basePrice = (typeof info.confirmed === "number" && info.confirmed > 0) ? info.confirmed : s.price;
+    var floatAmt = info.floatShares > 0 ? info.floatShares * basePrice : info.floatAmount;
+    $("cc-float").textContent = "약 " + eok(floatAmt) + " (" + (Math.round((info.floatPct || 0) * 100) / 100) + "%)";
+    $("cc-float-note").textContent = (typeof info.confirmed === "number" && info.confirmed > 0 ? "확정 공모가 " : "밴드 상단 ") +
+      fmtInt(basePrice) + "원 기준";
+
+    $("cc-brokers").textContent = info.brokers || "–";
+    $("cc-limit").textContent = info.limit ? "일반청약 한도 " + info.limit : "";
+
+    var foot = [];
+    if (info.offerAmount) foot.push("공모 규모 " + eok(info.offerAmount) + " (밴드 상단)");
+    if (info.listing) foot.push(info.listing);
+    var updated = window.IPO_INFO && window.IPO_INFO.updated;
+    foot.push("기준일 " + (updated || "--") + " · 발표 전 항목은 확정 공시 뒤 매일 08:25 갱신");
+    $("cc-foot").textContent = foot.join(" · ");
+  }
+
   function fillTurnSide(prefix, s) {
     $(prefix + "-name").value = s.name;
     setNum($(prefix + "-price"), s.price);
@@ -189,13 +250,17 @@
       b.classList.toggle("is-on", b.getAttribute("data-stock") === id);
     });
 
+    var info = infoFor(s.id);
+    var ratio0 = info && typeof info.retailComp === "number" && info.retailComp > 0 ? info.retailComp : 1000;
+
     setNum($("p1-price"), s.price);
     setNum($("p1-min"), s.minUnit);
     setNum($("p1-dep"), s.depositPct || 50);
     setNum($("p1-eq"), 1, true);
-    setNum($("p1-ratio-num"), 1000);
-    $("p1-ratio").value = 1000;
-    $("p1-ratio-label").textContent = "1,000 : 1";
+    setNum($("p1-ratio-num"), ratio0);
+    $("p1-ratio").value = Math.min(4000, Math.max(50, ratio0));
+    $("p1-ratio-label").textContent = fmtInt(ratio0) + " : 1";
+    renderCompanyInfo(s);
     syncChipGroup("p1-min-chips", s.minUnit);
     syncChipGroup("p1-dep-chips", s.depositPct || 50);
     syncChipGroup("p1-eq-chips", 1);

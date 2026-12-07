@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#0b1729">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
@@ -137,6 +137,51 @@
           <button class="btn btn-ghost btn-sm" type="button" id="dash-to-turn">자금 회전 →</button>
           <button class="btn btn-ghost btn-sm" type="button" id="dash-copy">결과 복사</button>
         </div>
+      </section>
+
+      <section class="panel company-card" id="company-card" aria-live="polite" aria-label="선택 종목 핵심 정보">
+        <div class="cc-head">
+          <h2 class="cc-title">🏢 선택 종목 핵심 정보</h2>
+          <span class="cc-name" id="cc-name">다비오</span>
+          <span class="cc-market" id="cc-market">코스닥</span>
+        </div>
+        <p class="cc-summary" id="cc-summary"></p>
+        <p class="cc-business" id="cc-business"></p>
+
+        <div class="cc-grid">
+          <div class="cc-item">
+            <span class="cc-label">공모가 밴드</span>
+            <b class="cc-value" id="cc-band">–</b>
+            <small class="cc-sub" id="cc-confirmed"></small>
+          </div>
+          <div class="cc-item is-blue">
+            <span class="cc-label">기관 수요예측 경쟁률</span>
+            <b class="cc-value" id="cc-inst">–</b>
+            <small class="cc-sub" id="cc-inst-note"></small>
+          </div>
+          <div class="cc-item is-blue">
+            <span class="cc-label">의무보유확약</span>
+            <b class="cc-value" id="cc-lockup">–</b>
+            <small class="cc-sub" id="cc-lockup-note"></small>
+          </div>
+          <div class="cc-item is-blue">
+            <span class="cc-label">일반 청약 경쟁률</span>
+            <b class="cc-value" id="cc-retail">–</b>
+            <small class="cc-sub" id="cc-retail-note"></small>
+          </div>
+          <div class="cc-item is-red">
+            <span class="cc-label">상장 직후 예상 유통물량</span>
+            <b class="cc-value" id="cc-float">–</b>
+            <small class="cc-sub" id="cc-float-note"></small>
+          </div>
+          <div class="cc-item">
+            <span class="cc-label">주관사 · 일반청약 한도</span>
+            <b class="cc-value cc-value-sm" id="cc-brokers">–</b>
+            <small class="cc-sub" id="cc-limit"></small>
+          </div>
+        </div>
+
+        <p class="cc-foot" id="cc-foot"></p>
       </section>
     </div>
 
@@ -531,6 +576,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/calc.js?v=2"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/ipo-info.js?v=1"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

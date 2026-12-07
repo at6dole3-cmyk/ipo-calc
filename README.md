@@ -16,11 +16,18 @@ https://at6dole3-cmyk.github.io/ipo-calc/
 index.html            계산기 (탭 4개)
 privacy.html          개인정보처리방침
 assets/calc.js        계산 로직 (순수 함수, 브라우저/노드 공용)
+assets/ipo-info.js    종목별 기업·공모 정보 (확정가·기관 경쟁률·확약·유통물량)
 assets/app.js         화면 조작
 assets/style.css      스타일 (라이트 + 다크 네이비 톤)
 assets/og-image.png   OpenGraph 이미지
 robots.txt, sitemap.xml
 ```
+
+## 종목 정보 갱신
+
+종목 칩을 누르면 요약 대시보드 아래 「🏢 선택 종목 핵심 정보」 카드가 표시됩니다. 기업 소개, 공모가 밴드·확정가, 기관 수요예측 경쟁률, 의무보유확약, 일반 청약 경쟁률, 상장 직후 예상 유통물량(금액·비율), 주관사·청약 한도를 담습니다.
+
+값은 `assets/ipo-info.js`의 `window.IPO_INFO.stocks[종목 id]`만 고치면 됩니다. 확정 공모가 `confirmed`, 기관 경쟁률 `instComp`, 의무보유확약 `lockup`, 일반 청약 최종 경쟁률 `retailComp`(마감 전 `null`)에 실제 공시 값을 넣고 `updated` 날짜를 바꿉니다. `retailComp`가 채워진 종목을 클릭하면 계산기의 예상 경쟁률에 그 값이 자동으로 들어갑니다. 발표 전 값은 추정하지 않고 `null`로 두어 '발표 예정'으로 표시합니다.
 
 ## 광고(AdSense) 준비
 
