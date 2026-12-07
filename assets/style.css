@@ -604,3 +604,67 @@ span.mc-bar,span.mc-bar:hover{background:linear-gradient(180deg,#f1f5fd,#e8eef9)
 .ot-hero h1,.ot-hero .lead,.hero-sm h1,.hero-sm .lead,
 .guide p,.guide li,.guide h2,.guide h3,.cp p,.tl-steps span,
 .month-note,.dash-note,.month-head h2{word-break:keep-all}
+
+/* ===== 홈 화면 바로가기(설치) 안내 ===== */
+[hidden]{display:none!important}
+.ah-bar{background:linear-gradient(100deg,#102542 0%,#12405c 100%);color:#dbe9fb;border-bottom:1px solid rgba(255,255,255,.10)}
+.ah-bar .wrap{display:flex;align-items:center;gap:10px;min-height:44px;padding-top:6px;padding-bottom:6px}
+.ah-bar-ico{width:26px;height:26px;border-radius:8px;flex:none;display:block;background:#0b1729}
+.ah-bar-text{margin:0;flex:1;min-width:0;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ah-bar-text .ah-short{display:none}
+.ah-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;
+  font:inherit;font-weight:800;letter-spacing:-.2px;white-space:nowrap;border-radius:999px;
+  padding:8px 14px;font-size:12.5px;background:linear-gradient(135deg,#3b82f6,#22d3ee);color:#06121f;
+  box-shadow:0 4px 12px rgba(34,211,238,.25);transition:transform .14s ease,box-shadow .14s ease}
+.ah-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(34,211,238,.32)}
+.ah-btn:active{transform:translateY(0)}
+.ah-x{flex:none;background:transparent;border:0;color:#9fb6d3;font-size:19px;line-height:1;padding:2px 4px;cursor:pointer;border-radius:8px}
+.ah-x:hover{color:#fff;background:rgba(255,255,255,.08)}
+.ah-foot{margin:12px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ah-foot .ah-btn{padding:9px 15px;font-size:12.5px}
+.ah-foot small{font-size:11.5px;color:#8fa3bd}
+
+/* 모달 */
+.ah-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;
+  background:rgba(6,14,26,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.ah-card{position:relative;width:100%;max-width:392px;background:#fff;color:#0f1f35;border-radius:20px;
+  padding:22px 20px 18px;box-shadow:0 24px 60px rgba(4,12,24,.45);animation:ahIn .18s ease-out;
+  max-height:calc(100vh - 40px);overflow:auto}
+@keyframes ahIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.ah-card-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border:0;border-radius:50%;
+  background:#eef3fb;color:#5b6f8c;font-size:18px;line-height:1;cursor:pointer}
+.ah-card-x:hover{background:#e2eaf7}
+.ah-head{display:flex;align-items:center;gap:12px;margin:0 32px 15px 0}
+.ah-head img{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 6px 16px rgba(11,23,41,.22)}
+.ah-head h3{margin:0;font-size:15.5px;line-height:1.35;letter-spacing:-.3px;color:#0f1f35;word-break:keep-all}
+.ah-head p{margin:3px 0 0;font-size:11.5px;color:#6b7c93}
+.ah-steps{margin:0;padding:0;list-style:none;counter-reset:ah}
+.ah-steps li{position:relative;counter-increment:ah;padding:0 0 0 30px;margin:0 0 10px;
+  font-size:13px;line-height:1.55;color:#33445c;word-break:keep-all}
+.ah-steps li:last-child{margin-bottom:0}
+.ah-steps li::before{content:counter(ah);position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(135deg,#2f6bff,#00b8a3);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.ah-steps b{color:#0f1f35}
+.ah-glyph{display:inline-block;border:1.5px solid #6b7c93;border-radius:4px;padding:0 4px;font-size:11px;line-height:1.35;vertical-align:1px}
+.ah-note{margin:12px 0 0;padding:10px 12px;background:#f2f7ff;border:1px solid #dbe8ff;border-radius:11px;
+  font-size:12px;line-height:1.5;color:#3c5779;word-break:keep-all}
+.ah-actions{display:flex;gap:8px;margin-top:16px}
+.ah-ghost{flex:1;border:1px solid #e2e8f2;background:#fff;color:#0f1f35;font:inherit;font-weight:700;
+  font-size:13px;padding:11px 12px;border-radius:11px;cursor:pointer}
+.ah-ghost:hover{background:#f6f9fe}
+.ah-actions .ah-btn{flex:1.25;padding:11px 12px;font-size:13px}
+body.ah-lock{overflow:hidden}
+.ah-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:#0b1729;color:#fff;
+  font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:.2s;z-index:130;box-shadow:0 8px 24px rgba(11,23,41,.3)}
+.ah-toast.is-on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:560px){
+  .ah-bar-text .ah-long{display:none}
+  .ah-bar-text .ah-short{display:inline}
+  .ah-bar .wrap{gap:8px}
+  .ah-bar .ah-btn{padding:7px 11px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ah-card{animation:none}
+  .ah-btn,.ah-toast{transition:none}
+}

@@ -21,8 +21,22 @@ assets/ipo-info.js    종목별 기업·공모 정보 + 월간 일정(calendar)
 assets/app.js         화면 조작
 assets/style.css      스타일 (라이트 + 다크 네이비 톤)
 assets/og-image.png   OpenGraph 이미지
+assets/icon-192.png   홈 화면 아이콘 192×192 (build_icons.py 로 생성)
+assets/icon-512.png   홈 화면 아이콘 512×512 · maskable 겸용
+assets/apple-touch-icon.png  iOS 홈 화면 아이콘 180×180
+assets/shortcut.js    홈 화면 바로가기 버튼·안내 모달·설치 프롬프트
+manifest.webmanifest  PWA 매니페스트 (이름·아이콘·standalone)
+sw.js                 패스스루 서비스 워커 (캐시 없음 — 배포 즉시 반영)
 robots.txt, sitemap.xml
 ```
+
+## 홈 화면 바로가기 (PWA)
+
+헤더 아래 슬림 바·푸터에 「📲 바로가기 추가」 버튼이 있습니다. Android Chrome/Edge는 `beforeinstallprompt`로 브라우저 설치 팝업을 바로 띄우고, iOS Safari·카톡 인앱·PC는 기기별 안내 모달을 보여 줍니다. 이미 standalone(홈 화면 앱)으로 열렸으면 버튼이 숨습니다.
+
+- 아이콘 재생성: `python3 build_icons.py ipo assets` (4096px 슈퍼샘플링 후 512·192·180으로 LANCZOS 축소, 내보내기)
+- `sw.js`는 `respondWith`를 쓰지 않는 패스스루입니다. 캐시를 저장하지 않으므로 GitHub Pages 수정이 늦게 보이는 일이 없고, 그래도 설치 조건(서비스 워커 있음)은 채워 둡니다.
+- 안내 바를 닫으면 `localStorage`에 7일 기록됩니다.
 
 ## 종목 정보 갱신
 
