@@ -220,6 +220,24 @@
     qsa(".ev[data-stock]").forEach(function (b) {
       b.classList.toggle("is-sel", b.getAttribute("data-stock") === id);
     });
+    qsa(".chip[data-stock]").forEach(function (b) {
+      b.classList.toggle("is-on", b.getAttribute("data-stock") === id);
+    });
+  }
+
+  function renderStockChips() {
+    var thisBox = $("stock-chips-this"), nextBox = $("stock-chips-next");
+    if (!thisBox && !nextBox) return;
+    var thisHtml = "", nextHtml = "";
+    (C.STOCKS || []).forEach(function (s) {
+      var title = s.name + " (" + s.start.slice(5).replace("-", "/") + "~" + s.end.slice(5).replace("-", "/") + (s.broker ? " · " + s.broker : "") + ")";
+      var btn = '<button type="button" class="chip" data-stock="' + esc(s.id) + '" title="' + esc(title) + '">' + esc(s.name) + '</button>';
+      if (s.week === "다음 주") nextHtml += btn;
+      else thisHtml += btn;
+    });
+    if (thisBox) thisBox.innerHTML = thisHtml || '<span class="wk-none">이번 주 청약 종목 없음</span>';
+    if (nextBox) nextBox.innerHTML = nextHtml || '<span class="wk-none">다음 주 청약 종목 없음</span>';
+    syncStockBadges();
   }
 
   /* 주간 달력에 함께 그리는 일정: 청약 시작·마감과 상장 (수요예측·확정가·환불은 뺀다) */
@@ -508,13 +526,8 @@
     return Math.round((mondayOf(d).getTime() - mondayOf(localToday()).getTime()) / (7 * WEEK_MS));
   }
 
-  function pickStock(id, iso) {
+  function pickStock(id) {
     var onCalc = !$("panel-deposit").hidden;
-    var wi = iso ? weekIndexOf(iso) : null;
-    if (wi === 0 || wi === 1) {
-      weekOffset = wi;
-      renderWeek();
-    }
     selectStock(id);
     if (!onCalc) {
       showTab("deposit");
@@ -525,23 +538,23 @@
   }
 
   function bindCalendar() {
-    qsa(".wk-btn").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var off = +b.getAttribute("data-week") || 0;
-        if (off === weekOffset) return;
-        weekOffset = off;
-        renderWeek();
+    ["stock-chips-this", "stock-chips-next"].forEach(function (id) {
+      var box = $(id);
+      if (!box) return;
+      box.addEventListener("click", function (e) {
+        var btn = e.target.closest(".chip[data-stock]");
+        if (!btn) return;
+        selectStock(btn.getAttribute("data-stock"));
+        setTimeout(flashDash, 20);
       });
     });
-    ["week-cal", "month-list"].forEach(function (id) {
+    ["month-list"].forEach(function (id) {
       var box = $(id);
       if (!box) return;
       box.addEventListener("click", function (e) {
         var btn = e.target.closest(".ev[data-stock]");
         if (!btn) return;
-        var row = btn.closest(".ml-row");
-        var iso = row && row.id.indexOf("day-") === 0 ? row.id.slice(4) : null;
-        pickStock(btn.getAttribute("data-stock"), iso);
+        pickStock(btn.getAttribute("data-stock"));
       });
     });
     var grid = $("month-grid");
@@ -563,28 +576,8 @@
         row.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     }
-    /* 데스크톱 5열: 같은 종목 1·2일차 배지에 마우스를 올리면 둘 다 강조 */
-    var wkBox = $("week-cal");
-    if (wkBox) {
-      wkBox.addEventListener("mouseover", function (e) {
-        var hit = e.target.closest(".ev[data-stock]");
-        var id = hit ? hit.getAttribute("data-stock") : null;
-        qsa("#week-cal .ev").forEach(function (b) {
-          b.classList.toggle("is-peer", !!id && b.getAttribute("data-stock") === id);
-        });
-      });
-      wkBox.addEventListener("mouseleave", function () {
-        qsa("#week-cal .ev.is-peer").forEach(function (b) { b.classList.remove("is-peer"); });
-      });
-    }
     qsa("[data-goto]").forEach(function (b) {
       b.addEventListener("click", function () { showTab(b.getAttribute("data-goto")); });
-    });
-    /* 화면 폭이 바뀌면 세로·가로 배치에 맞춰 주간 달력과 연결선을 다시 그린다 */
-    var resizeTimer = null;
-    window.addEventListener("resize", function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(renderWeek, 150);
     });
   }
 
@@ -1307,7 +1300,7 @@
   bindCalendar();
   applyConfirmedPrices();
   collectCalendar();
-  renderWeek();
+  renderStockChips();
   renderMonth();
   setMode("cash");
   selectStock("davio");

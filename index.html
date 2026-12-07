@@ -100,28 +100,20 @@
   <section id="panel-deposit" class="view is-active" role="tabpanel" aria-label="증거금·배정 계산기">
     <div class="ot-hero">
       <div class="wrap">
-        <p class="eyebrow">원터치 자동 계산 · 2026년 12월</p>
-        <h1>종목 하나, 자금 하나 — <span class="hl">나머지는 자동</span></h1>
-        <p class="lead">주간 달력에서 종목을 누르고 가용 자금만 고르면 증거금·배정·환불금·손익분기·따블 수익까지 바로 다시 계산됩니다.</p>
+        <h1>종목 · 자금 선택 <span class="hl">자동 계산</span></h1>
 
-        <div class="ot-block wk-block">
-          <div class="wk-top">
-            <div class="ot-label"><b>① 종목 · 일정</b><span>배지를 누르면 바로 선택 · 확정 전 종목은 희망밴드 상단</span></div>
-            <div class="wk-switch" role="group" aria-label="주 선택">
-              <button type="button" class="wk-btn is-on" data-week="0" aria-pressed="true">이번 주 <em>12/7~12/11</em></button>
-              <button type="button" class="wk-btn" data-week="1" aria-pressed="false">다음 주 <em>12/14~12/18</em></button>
-            </div>
-          </div>
-          <div class="wk-cal" id="week-cal" aria-live="polite"></div>
-          <div class="wk-legend" aria-hidden="true">
-            <span><i class="lg d-start"></i>청약 시작</span>
-            <span><i class="lg d-end"></i>청약 마감</span>
-            <span><i class="lg d-listing"></i>상장(붉은색)</span>
-          </div>
+        <div class="ot-block">
+          <div class="ot-label"><b>이번 주 종목</b></div>
+          <div class="ot-chips" id="stock-chips-this" role="group" aria-label="이번 주 공모주 종목 선택"></div>
         </div>
 
         <div class="ot-block">
-          <div class="ot-label"><b>② 가용 자금</b><span>세 탭에 함께 적용</span></div>
+          <div class="ot-label"><b>다음 주 종목</b></div>
+          <div class="ot-chips" id="stock-chips-next" role="group" aria-label="다음 주 공모주 종목 선택"></div>
+        </div>
+
+        <div class="ot-block">
+          <div class="ot-label"><b>가용 자금</b></div>
           <div class="ot-chips" id="cash-chips" role="group" aria-label="가용 자금 빠른 선택">
             <button type="button" class="chip is-on" data-cash="500">500만</button>
             <button type="button" class="chip" data-cash="1000">1,000만</button>
@@ -134,8 +126,6 @@
             <button type="button" class="chip" data-cash="50000">5억</button>
           </div>
         </div>
-
-        <p class="ot-note">마더스제약(12/7)·이노보테라퓨틱스(12/4)는 공모 철회로 목록에서 뺐습니다. 확정 공모가 발표 전 종목은 희망밴드 상단으로 계산합니다.</p>
       </div>
     </div>
 
