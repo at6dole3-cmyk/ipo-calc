@@ -1,0 +1,562 @@
+/* 공모주 청약 계산기 — 화면 조작 */
+(function () {
+  "use strict";
+  var C = window.Calc;
+  if (!C) return;
+
+  function $(id) { return document.getElementById(id); }
+  function qs(sel) { return document.querySelector(sel); }
+  function qsa(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+  /* ---------- 숫자 입력: 쉼표 자동 포맷 ---------- */
+  function numVal(el) {
+    if (!el) return 0;
+    var v = parseFloat(String(el.value).replace(/,/g, ""));
+    return isFinite(v) ? v : 0;
+  }
+  function fmtInt(v) {
+    return Math.round(v || 0).toLocaleString("en-US");
+  }
+  function setNum(el, v, decimal) {
+    if (!el) return;
+    if (decimal) {
+      var s = String(Math.round((v || 0) * 1000) / 1000);
+      el.value = s;
+    } else {
+      el.value = fmtInt(v);
+    }
+  }
+  function bindNum(el, opts) {
+    if (!el) return;
+    opts = opts || {};
+    var decimal = !!opts.decimal;
+    el.addEventListener("input", function () {
+      var raw = el.value;
+      var pos = el.selectionStart == null ? raw.length : el.selectionStart;
+      var leftRaw = raw.slice(0, pos);
+      var digits = raw.replace(decimal ? /[^\d.]/g : /[^\d]/g, "");
+      if (decimal) {
+        var i = digits.indexOf(".");
+        if (i >= 0) digits = digits.slice(0, i + 1) + digits.slice(i + 1).replace(/\./g, "");
+        if (digits.length - i - 1 > 3) digits = digits.slice(0, i + 4);
+      }
+      var out;
+      if (decimal) {
+        out = digits;
+      } else {
+        var n = digits.replace(/^0+(?=\d)/, "");
+        out = n === "" ? "" : Number(n).toLocaleString("en-US");
+      }
+      el.value = out;
+      var leftDigits = leftRaw.replace(decimal ? /[^\d.]/g : /[^\d]/g, "").length;
+      var count = 0, idx = 0;
+      for (; idx < out.length && count < leftDigits; idx++) {
+        if (/[\d.]/.test(out[idx])) count++;
+      }
+      try { el.setSelectionRange(idx, idx); } catch (e) { /* noop */ }
+      onChange();
+    });
+    el.addEventListener("blur", function () {
+      if (decimal) {
+        var v = numVal(el);
+        if (isFinite(v)) el.value = String(Math.round(v * 1000) / 1000);
+      } else if (el.value !== "") {
+        el.value = fmtInt(numVal(el));
+      }
+    });
+  }
+
+  /* ---------- 칩(빠른 선택) ---------- */
+  function bindChips(containerId, handler) {
+    var box = $(containerId);
+    if (!box) return;
+    box.addEventListener("click", function (e) {
+      var btn = e.target.closest(".chip");
+      if (!btn) return;
+      Array.prototype.forEach.call(box.querySelectorAll(".chip"), function (b) {
+        b.classList.toggle("is-on", b === btn);
+      });
+      handler(btn.getAttribute("data-v"));
+    });
+  }
+
+  /* ---------- 탭 ---------- */
+  var TAB_NAMES = ["deposit", "profit", "turn", "guide"];
+  function showTab(name) {
+    qsa(".tab").forEach(function (t) {
+      var on = t.getAttribute("data-tab") === name;
+      t.classList.toggle("is-active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    qsa(".view").forEach(function (v) {
+      var on = v.id === "panel-" + name;
+      v.classList.toggle("is-active", on);
+      v.hidden = !on;
+    });
+    if (name === "profit") computeProfit();
+    if (name === "turn") computeTurn();
+    if (location.hash.slice(1) !== name) {
+      try { history.replaceState(null, "", "#" + name); } catch (e) { /* noop */ }
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+  qsa(".tab").forEach(function (t) {
+    t.addEventListener("click", function () { showTab(t.getAttribute("data-tab")); });
+  });
+
+  /* ---------- 토스트 ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1800);
+  }
+  function copyText(text, okMsg) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) { /* noop */ }
+      document.body.removeChild(ta);
+      toast(okMsg);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ================= 1. 증거금 · 배정 ================= */
+  var mode = "cash";
+  var p2Touched = { shares: false, price: false };
+  var last1 = null;
+
+  function readState1() {
+    var price = numVal($("p1-price"));
+    var minUnit = Math.max(1, numVal($("p1-min")));
+    var depositPct = Math.min(100, Math.max(1, numVal($("p1-dep"))));
+    var cash = numVal($("p1-cash")) * 10000;
+    var sharesIn = numVal($("p1-shares"));
+    var ratio = numVal($("p1-ratio-num"));
+    var equalEst = Math.min(5, Math.max(0, numVal($("p1-eq"))));
+    var equalPct = Math.min(100, Math.max(0, numVal($("p1-eqpct"))));
+    return {
+      price: price, minUnit: minUnit, depositPct: depositPct, cash: cash,
+      sharesIn: sharesIn, ratio: ratio, equalEst: equalEst, equalPct: equalPct
+    };
+  }
+
+  function computeDeposit() {
+    var s = readState1();
+    var shares = mode === "cash"
+      ? C.sharesForCash(s.cash, s.price, s.depositPct, s.minUnit)
+      : C.floorTo(s.sharesIn, s.minUnit);
+
+    var alloc = C.allocation({
+      shares: shares, price: s.price, depositPct: s.depositPct,
+      ratio: s.ratio, equalEst: s.equalEst, equalPct: s.equalPct, minUnit: s.minUnit
+    });
+    var th = C.nextThreshold({
+      shares: shares, price: s.price, depositPct: s.depositPct,
+      ratio: s.ratio, equalEst: s.equalEst, equalPct: s.equalPct, minUnit: s.minUnit
+    });
+
+    /* 결과 표시 */
+    $("r1-deposit").textContent = fmtInt(alloc.deposit);
+    $("r1-sub").textContent = shares > 0
+      ? "청약 금액 " + C.shortWon(alloc.subscriptionAmount) + "의 " + s.depositPct + "%"
+      : "청약 주수가 0입니다";
+    $("r1-shares").textContent = fmtInt(shares) + "주";
+    $("r1-amount").textContent = C.shortWon(alloc.subscriptionAmount);
+    $("r1-rate").textContent = s.depositPct + "%";
+
+    $("r1-equal").textContent = C.shares(s.equalEst);
+    $("r1-prop").textContent = C.shares(alloc.propRounded);
+    $("r1-prop-note").textContent = shares > 0
+      ? "(정확 " + (Math.round(alloc.propExact * 100) / 100) + "주 · 절사 " + alloc.propFloor + "주)"
+      : "";
+    $("r1-total").textContent = C.shares(alloc.totalRounded);
+    $("r1-alloc-amount").textContent = fmtInt(alloc.allocCost) + "원";
+    $("r1-refund").textContent = fmtInt(alloc.refund) + "원";
+
+    /* 게이지 */
+    var bar = $("r1-bar");
+    var note = $("r1-bar-note");
+    if (shares <= 0) {
+      bar.style.width = "0%";
+      note.textContent = "";
+    } else if (th) {
+      bar.style.width = Math.round(th.progress * 100) + "%";
+      note.textContent = "한 주 더 받는 경계까지 " + Math.round(th.progress * 100) + "% 지났습니다.";
+    } else {
+      bar.style.width = "0%";
+      note.textContent = "";
+    }
+
+    /* 안내 박스 */
+    var call = $("r1-thresh");
+    call.className = "callout";
+    if (shares <= 0) {
+      call.classList.add("bad");
+      call.innerHTML = "가용 자금이 최소 청약 증거금(" + fmtInt(C.depositFor(s.minUnit, s.price, s.depositPct)) +
+        "원)에 못 미칩니다. 자금을 늘리거나 최소 주수를 낮춰 보세요.";
+    } else if (th) {
+      call.innerHTML = "한 주 더 받으려면 <b>" + fmtInt(th.totalSharesNeeded) + "주</b>까지 청약해야 합니다 " +
+        "(+" + fmtInt(th.extraShares) + "주, 증거금 <b>+" + C.shortWon(th.extraDeposit) + "</b>).";
+    } else {
+      call.classList.add("info");
+      call.textContent = "경쟁률과 균등 비중을 입력하면 추가납입 경계선을 계산합니다.";
+    }
+
+    /* 힌트 */
+    if (mode === "cash") {
+      $("p1-shares-hint").textContent = s.price > 0
+        ? C.shortWon(s.cash) + "으로 " + fmtInt(shares) + "주 청약 가능 (최소 " + fmtInt(s.minUnit) + "주 단위)"
+        : "공모가를 입력하세요.";
+    } else {
+      $("p1-shares-hint").textContent = "필요 증거금 " + C.shortWon(alloc.deposit);
+    }
+
+    last1 = { shares: shares, price: s.price, alloc: alloc, state: s, th: th };
+
+    /* 2번 계산기 연동 */
+    if (!p2Touched.price && s.price > 0) setNum($("p2-price"), s.price);
+    if (!p2Touched.shares && alloc.totalRounded > 0) setNum($("p2-shares"), alloc.totalRounded);
+    if (!$("panel-profit").hidden) computeProfit();
+  }
+
+  /* 입력 이벤트 */
+  function onChange() {
+    computeDeposit();
+    if (!$("panel-turn").hidden) computeTurn();
+  }
+
+  /* 청약 방식 전환 */
+  function setMode(m) {
+    mode = m;
+    $("mode-cash").classList.toggle("is-on", m === "cash");
+    $("mode-shares").classList.toggle("is-on", m === "shares");
+    $("wrap-cash").hidden = m !== "cash";
+    $("wrap-shares").hidden = m !== "shares";
+    computeDeposit();
+  }
+  $("mode-cash").addEventListener("click", function () { setMode("cash"); });
+  $("mode-shares").addEventListener("click", function () { setMode("shares"); });
+
+  /* 경쟁률 슬라이더 ↔ 숫자 연동 */
+  var ratioRange = $("p1-ratio"), ratioNum = $("p1-ratio-num");
+  var ratioLabel = $("p1-ratio-label");
+  function syncRatio(v, fromRange) {
+    v = Math.max(0, Math.round(v));
+    if (fromRange) setNum(ratioNum, v);
+    else ratioRange.value = Math.min(4000, Math.max(50, v));
+    ratioLabel.textContent = fmtInt(v) + " : 1";
+    onChange();
+  }
+  ratioRange.addEventListener("input", function () { syncRatio(+ratioRange.value, true); });
+  bindNum(ratioNum, {});
+  ratioNum.addEventListener("input", function () { syncRatio(numVal(ratioNum), false); });
+
+  /* 칩 */
+  bindChips("p1-min-chips", function (v) { setNum($("p1-min"), +v); computeDeposit(); });
+  bindChips("p1-dep-chips", function (v) { setNum($("p1-dep"), +v); computeDeposit(); });
+  bindChips("p1-eq-chips", function (v) { setNum($("p1-eq"), +v, true); computeDeposit(); });
+  bindChips("p2-fee-chips", function (v) { setNum($("p2-fee"), +v); computeProfit(); });
+
+  ["p1-price", "p1-min", "p1-dep", "p1-cash", "p1-shares", "p1-eq", "p1-eqpct"].forEach(function (id) {
+    bindNum($(id), { decimal: id === "p1-eq" });
+  });
+
+  /* ================= 2. 수익률 ================= */
+  var UP_ROWS = [
+    { up: -20, label: "-20%", cls: "" },
+    { up: 30, label: "+30%", cls: "" },
+    { up: 60, label: "+60%", cls: "" },
+    { up: 100, label: "+100%", cls: "", note: "따블" },
+    { up: 150, label: "+150%", cls: "" },
+    { up: 200, label: "+200%", cls: "" },
+    { up: 300, label: "+300%", cls: "is-cap", note: "따따블 · 상한" }
+  ];
+
+  function computeProfit() {
+    var shares = numVal($("p2-shares"));
+    var price = numVal($("p2-price"));
+    var fee = numVal($("p2-fee"));
+    var rate = numVal($("p2-sellrate"));
+
+    $("r2-fee").textContent = fmtInt(fee) + "원";
+    $("r2-rate").textContent = (Math.round(rate * 1000) / 1000) + "%";
+    $("r2-basis").textContent = C.shortWon(price * shares + fee);
+
+    var be = C.breakEven({ price: price, shares: shares, fee: fee, sellRatePct: rate });
+    var tbody = $("r2-rows");
+
+    if (!be || !price) {
+      $("r2-be").textContent = "0";
+      $("r2-be-sub").textContent = "배정(예상) 주수를 입력하세요";
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6b7c93;padding:18px">배정 예상 주수를 입력하면 표가 채워집니다.</td></tr>';
+      return;
+    }
+
+    $("r2-be").textContent = fmtInt(be.price);
+    var perShare = be.price - price;
+    $("r2-be-sub").textContent = "공모가 대비 +" + fmtInt(perShare) + "원 (+" +
+      (Math.round(be.premiumPct * 10) / 10).toFixed(1) + "%) · " +
+      fmtInt(shares) + "주 기준";
+
+    var rows = C.scenarios({
+      price: price, shares: shares, fee: fee, sellRatePct: rate,
+      ups: UP_ROWS.map(function (r) { return r.up; })
+    });
+
+    var html = "";
+    html += '<tr class="is-be"><td>손익분기<small>수수료 포함</small></td><td>' + fmtInt(be.price) +
+      '원</td><td class="' + (be.price * shares * (1 - rate / 100) - be.basis >= 0 ? "plus" : "minus") + '">' +
+      (be.price * shares * (1 - rate / 100) - be.basis >= 0 ? "+" : "") +
+      fmtInt(be.price * shares * (1 - rate / 100) - be.basis) + '원</td><td>±0%</td></tr>';
+
+    rows.forEach(function (r, i) {
+      var meta = UP_ROWS[i] || {};
+      var cls = meta.cls || "";
+      var sign = r.net >= 0 ? "+" : "";
+      var roiCls = r.net >= 0 ? "plus" : "minus";
+      html += '<tr class="' + cls + '"><td>' + meta.label + (meta.note ? "<small>" + meta.note + "</small>" : "") +
+        '</td><td>' + fmtInt(r.sell) + '원</td><td class="' + roiCls + '">' + sign + fmtInt(r.net) +
+        '원</td><td class="' + roiCls + '">' + sign + (Math.round(r.roi * 10) / 10).toFixed(1) + '%</td></tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  ["p2-shares", "p2-fee", "p2-price"].forEach(function (id) {
+    bindNum($(id), {});
+  });
+  bindNum($("p2-sellrate"), { decimal: true });
+  ["p2-shares", "p2-price"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      p2Touched[id === "p2-shares" ? "shares" : "price"] = true;
+      computeProfit();
+    });
+  });
+  $("p2-sellrate").addEventListener("input", computeProfit);
+
+  /* ================= 3. 자금 회전 ================= */
+  var SIDE_KEYS = ["name", "price", "minUnit", "start", "end", "refund"];
+
+  function readSide(p) {
+    return {
+      name: $(p + "-name").value.trim() || (p === "p3-a" ? "A 종목" : "B 종목"),
+      price: numVal($(p + "-price")),
+      minUnit: Math.max(1, numVal($(p + "-min"))),
+      start: $(p + "-start").value,
+      end: $(p + "-end").value,
+      refund: $(p + "-refund").value
+    };
+  }
+
+  function dateLabel(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
+    if (!m) return { md: "날짜 없음", wd: "" };
+    var days = ["일", "월", "화", "수", "목", "금", "토"];
+    var dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return { md: (+m[2]) + "/" + (+m[3]), wd: days[dt.getUTCDay()] };
+  }
+
+  function computeTurn() {
+    var cash = numVal($("p3-cash")) * 10000;
+    var ratio = numVal($("p3-ratio"));
+    var splitPct = numVal($("p3-split"));
+    var a = readSide("p3-a");
+    var b = readSide("p3-b");
+
+    var r = C.planTurnover({
+      cash: cash, ratio: ratio, equalEst: 1, depositPct: 50, splitPct: splitPct, a: a, b: b
+    });
+
+    var v = $("r3-verdict");
+    v.className = "verdict";
+
+    var canSplit = r.mode === "overlap" || r.mode === "edge";
+    $("split-field").hidden = !canSplit;
+    $("p3-split-label").textContent = "A " + splitPct + "%";
+
+    var gapText = r.gap == null ? "" : (r.gap > 0 ? "환불일이 마감일보다 " + r.gap + "일 앞섭니다" : "마감일과 환불일이 " + Math.abs(r.gap) + "일 차이입니다");
+
+    if (r.mode === "unknown") {
+      v.classList.add("bad");
+      v.innerHTML = "날짜를 모두 입력해 주세요" + "<small>청약 마감일과 환불일이 있어야 자금이 겹치는지 계산할 수 있습니다.</small>";
+    } else if (r.mode === "chain") {
+      v.classList.add("ok");
+      v.innerHTML = "이어서 청약할 수 있습니다" +
+        "<small>A 환불금이 B 청약 마감일보다 " + r.gap + "일 앞서 도착합니다. 같은 돈으로 두 종목을 순서대로 넣는 계획입니다.</small>";
+    } else if (r.mode === "edge") {
+      v.classList.add("warn");
+      v.innerHTML = "환불일과 B 마감일이 같은 날입니다" +
+        "<small>당일 환불금은 마감 시간 뒤에 들어오는 경우가 많습니다. 환불금을 기다리는 대신 자금을 나눠 넣는 쪽이 안전합니다.</small>";
+    } else {
+      v.classList.add("warn");
+      v.innerHTML = "자금이 겹칩니다" +
+        "<small>B 청약 마감일이 A 환불일보다 " + Math.abs(r.gap) + "일 앞서, A에 넣은 증거금으로는 B를 청약할 수 없습니다. 아래 배분으로 나눠 넣으세요.</small>";
+    }
+
+    /* 타임라인 */
+    var items = [];
+    if (r.a) {
+      items.push({
+        date: a.end,
+        html: "<b>" + a.name + " 청약 마감</b><br>증거금 <span class='amt'>" + C.shortWon(r.a.deposit) + "</span> · " +
+              fmtInt(r.a.shares) + "주 청약" + (r.a.shares > 0 ? "" : " (최소 주수 미달)")
+      });
+      items.push({
+        date: a.refund,
+        html: "<b>" + a.name + " 환불일</b><br>배정 " + fmtInt(r.a.totalShares) + "주 · 환불 <span class='amt'>" +
+              C.shortWon(r.a.refund) + "</span>"
+      });
+    }
+    if (r.b) {
+      items.push({
+        date: b.start,
+        html: "<b>" + b.name + " 청약 시작</b><br>" + dateLabel(b.start).md + "부터 " + dateLabel(b.end).md + "까지"
+      });
+      items.push({
+        date: b.end,
+        html: "<b>" + b.name + " 청약 마감</b><br>증거금 <span class='amt'>" + C.shortWon(r.b.deposit) + "</span> · " +
+              fmtInt(r.b.shares) + "주 청약" + (r.b.shares > 0 ? "" : " (최소 주수 미달)")
+      });
+    }
+    items = items.filter(function (it) { return !!it.date; });
+    items.sort(function (x, y) {
+      return (C.dayDiff("2000-01-01", x.date) || 0) - (C.dayDiff("2000-01-01", y.date) || 0);
+    });
+
+    var tl = "";
+    items.forEach(function (it) {
+      var d = dateLabel(it.date);
+      tl += '<div class="tl-item"><div class="tl-date">' + d.md + "<small>" + d.wd + "요일</small></div>" +
+        '<div class="tl-body">' + it.html + "</div></div>";
+    });
+    $("r3-timeline").innerHTML = tl || '<p class="hint">날짜를 입력하면 일정이 그려집니다.</p>';
+
+    $("r3-a-dep").textContent = r.a ? C.shortWon(r.a.deposit) : "-";
+    $("r3-b-dep").textContent = r.b ? C.shortWon(r.b.deposit) : "-";
+    $("r3-a-need-label").textContent = a.name + " 증거금";
+    $("r3-b-need-label").textContent = b.name + " 증거금";
+
+    var note = $("r3-note");
+    note.className = "callout";
+    if (r.mode === "chain") {
+      note.classList.add("ok");
+      note.innerHTML = a.name + " 환불금 <b>" + C.shortWon(r.a.refund) + "</b>으로 " + b.name + " <b>" +
+        fmtInt(r.b.shares) + "주</b>(증거금 " + C.shortWon(r.b.deposit) + ")를 청약할 수 있습니다. " +
+        (r.a.spare > 0 ? "A에서 쓰고 남은 <b>" + C.shortWon(r.a.spare) + "</b>도 함께 보태면 더 넣을 수 있습니다." : "");
+    } else if (r.mode === "edge" || r.mode === "overlap") {
+      var short = Math.max(0, r.needBoth - cash);
+      note.innerHTML = "A " + C.shortWon(r.a.deposit) + " (" + fmtInt(r.a.shares) + "주) + B " +
+        C.shortWon(r.b.deposit) + " (" + fmtInt(r.b.shares) + "주) = <b>" + C.shortWon(r.totalDeposit) + "</b>, " +
+        (r.leftover >= 0 ? "남는 돈 <b>" + C.shortWon(r.leftover) + "</b>." : "자금이 <b>" + C.shortWon(-r.leftover) + "</b> 부족합니다.") +
+        (r.needBoth > 0 ? " 두 종목 모두 최소 주수로 넣으려면 <b>" + C.shortWon(r.needBoth) + "</b>이 필요합니다" + (short > 0 ? " (현재 " + C.shortWon(short) + " 부족)." : ".") : "");
+    } else {
+      note.classList.add("bad");
+      note.textContent = "청약 마감일과 환불일을 입력하면 계획을 세워 드립니다.";
+    }
+
+    $("r3-verdict").dataset.raw = JSON.stringify({ a: r.a, b: r.b, mode: r.mode, gap: r.gap });
+    lastTurn = { a: a, b: b, r: r, cash: cash };
+  }
+  var lastTurn = null;
+
+  ["p3-cash", "p3-ratio"].forEach(function (id) { bindNum($(id), {}); });
+  ["p3-a-price", "p3-a-min", "p3-b-price", "p3-b-min"].forEach(function (id) { bindNum($(id), {}); });
+  ["p3-cash", "p3-ratio", "p3-a-price", "p3-a-min", "p3-b-price", "p3-b-min",
+   "p3-a-start", "p3-a-end", "p3-a-refund", "p3-b-start", "p3-b-end", "p3-b-refund",
+   "p3-a-name", "p3-b-name"].forEach(function (id) {
+    $(id).addEventListener("input", function () { clearPresetHighlight(); computeTurn(); });
+    $(id).addEventListener("change", computeTurn);
+  });
+  $("p3-split").addEventListener("input", function () {
+    $("p3-split-label").textContent = "A " + $("p3-split").value + "%";
+    computeTurn();
+  });
+
+  function clearPresetHighlight() {
+    qsa("#preset-row .chip").forEach(function (b) { b.classList.remove("is-on"); });
+  }
+
+  function applyPreset(i) {
+    var p = C.PRESETS[i];
+    if (!p) return;
+    $("p3-a-name").value = p.a.name;
+    setNum($("p3-a-price"), p.a.price);
+    setNum($("p3-a-min"), p.a.minUnit);
+    $("p3-a-start").value = p.a.start;
+    $("p3-a-end").value = p.a.end;
+    $("p3-a-refund").value = p.a.refund;
+    $("p3-b-name").value = p.b.name;
+    setNum($("p3-b-price"), p.b.price);
+    setNum($("p3-b-min"), p.b.minUnit);
+    $("p3-b-start").value = p.b.start;
+    $("p3-b-end").value = p.b.end;
+    $("p3-b-refund").value = p.b.refund;
+    $("p3-split").value = 50;
+    $("p3-split-label").textContent = "A 50%";
+    $("preset-note").textContent = p.note;
+    computeTurn();
+  }
+  qsa("#preset-row .chip").forEach(function (btn, i) {
+    btn.addEventListener("click", function () {
+      clearPresetHighlight();
+      btn.classList.add("is-on");
+      applyPreset(+btn.getAttribute("data-preset"));
+    });
+  });
+
+  /* ================= 복사 · 이동 ================= */
+  $("r1-copy").addEventListener("click", function () {
+    if (!last1 || last1.shares <= 0) { toast("먼저 조건을 입력하세요"); return; }
+    var s = last1.state, al = last1.alloc;
+    var text = "[공모주 청약 계산]\n" +
+      "공모가 " + fmtInt(s.price) + "원 · 증거금률 " + s.depositPct + "%\n" +
+      "청약 " + fmtInt(last1.shares) + "주 → 증거금 " + fmtInt(al.deposit) + "원\n" +
+      "예상 배정: 균등 " + s.equalEst + "주 + 비례 " + al.propRounded + "주 = " + al.totalRounded + "주 (경쟁률 " + fmtInt(s.ratio) + ":1)\n" +
+      "배정금액 " + fmtInt(al.allocCost) + "원 · 환불금 " + fmtInt(al.refund) + "원";
+    copyText(text, "계산 결과를 복사했습니다");
+  });
+
+  $("r1-to-profit").addEventListener("click", function () {
+    if (last1) {
+      p2Touched.shares = true;
+      p2Touched.price = true;
+      setNum($("p2-shares"), Math.max(1, last1.alloc.totalRounded));
+      setNum($("p2-price"), last1.state.price);
+    }
+    showTab("profit");
+  });
+
+  $("r3-copy").addEventListener("click", function () {
+    if (!lastTurn) { toast("먼저 일정을 입력하세요"); return; }
+    var t = lastTurn;
+    var text = "[공모주 자금 회전 계획]\n" +
+      "가용 자금 " + C.shortWon(t.cash) + "\n" +
+      t.a.name + " (" + t.a.start + "~" + t.a.end + ", 환불 " + t.a.refund + "): " +
+      fmtInt(t.r.a.shares) + "주 · 증거금 " + fmtInt(t.r.a.deposit) + "원 · 환불 예상 " + fmtInt(t.r.a.refund) + "원\n" +
+      t.b.name + " (" + t.b.start + "~" + t.b.end + ", 환불 " + t.b.refund + "): " +
+      fmtInt(t.r.b.shares) + "주 · 증거금 " + fmtInt(t.r.b.deposit) + "원\n" +
+      (t.r.mode === "chain" ? "→ A 환불금으로 B 이어 청약 가능" : "→ 자금 겹침, 나눠 청약 필요");
+    copyText(text, "계획을 복사했습니다");
+  });
+
+  /* ================= 초기 실행 ================= */
+  setMode("cash");
+  computeDeposit();
+  computeProfit();
+  computeTurn();
+
+  var hash = location.hash.slice(1);
+  if (TAB_NAMES.indexOf(hash) >= 0) showTab(hash);
+})();

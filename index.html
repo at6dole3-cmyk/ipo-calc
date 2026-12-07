@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>공모주 청약 계산기 · 증거금·비례배정·수익률 한 번에</title>
+<meta name="description" content="공모주 청약 증거금과 균등·비례 배정 예상 주수를 바로 계산하고, 손익분기 매도가와 따블·따따블 수익률표, 청약 환불금으로 다음 종목까지 이어가는 자금 회전 계획까지 한 화면에서 확인하세요. 무료.">
+<meta name="keywords" content="공모주 청약 계산기,공모주 증거금,비례배정,균등배정,공모주 수익률,따따블,손익분기,청약 환불일,공모주 자금회전">
+<meta name="author" content="공모주 청약 계산기">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://at6dole3-cmyk.github.io/ipo-calc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공모주 청약 계산기">
+<meta property="og:title" content="공모주 청약 계산기 · 증거금·비례배정·수익률">
+<meta property="og:description" content="증거금과 배정 예상 주수, 손익분기 매도가, 따따블 수익률표, 환불금 연계 자금 회전까지 한 화면에서 계산합니다.">
+<meta property="og:url" content="https://at6dole3-cmyk.github.io/ipo-calc/">
+<meta property="og:image" content="https://at6dole3-cmyk.github.io/ipo-calc/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="공모주 청약 계산기 · 증거금·비례배정·수익률">
+<meta name="twitter:description" content="증거금·배정 예상·손익분기 매도가·따따블 수익률표·자금 회전까지 한 화면에서.">
+<meta name="twitter:image" content="https://at6dole3-cmyk.github.io/ipo-calc/assets/og-image.png">
+<meta name="theme-color" content="#0b1729">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css?v=1">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebApplication",
+  "name":"공모주 청약 계산기",
+  "url":"https://at6dole3-cmyk.github.io/ipo-calc/",
+  "applicationCategory":"FinanceApplication",
+  "operatingSystem":"Any",
+  "inLanguage":"ko",
+  "description":"공모주 청약 증거금·균등·비례 배정 예상 주수, 손익분기 매도가와 따따블 수익률표, 청약 환불금 연계 자금 회전을 계산하는 무료 웹 계산기",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},
+  "featureList":["청약 증거금 계산","비례배정 예상 주수","손익분기 매도가","목표 수익률표","환불금 연계 자금 회전"]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"FAQPage",
+  "mainEntity":[
+    {"@type":"Question","name":"공모주 청약 증거금은 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"증거금은 청약 주수 × 공모가 × 증거금률입니다. 일반청약자 증거금률은 대부분 50%라서, 1만 원짜리 공모주를 100주 청약하면 50만 원이 필요합니다."}},
+    {"@type":"Question","name":"비례배정 주수는 어떻게 계산하나요?","acceptedAnswer":{"@type":"Answer","text":"비례배정 물량은 일반청약자 몫에서 균등배정 몫을 뺀 나머지입니다. 내 비례배정 예상 주수는 내 청약 주수 × (1 - 균등 비중) ÷ 경쟁률로 계산합니다."}},
+    {"@type":"Question","name":"따블과 따따블은 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"따블은 공모가의 2배(+100%), 따따블은 4배(+300%)를 뜻합니다. 상장일 가격제한폭은 공모가의 60~400%라서 따따블이 상장일 오를 수 있는 최대치입니다."}},
+    {"@type":"Question","name":"청약 증거금은 언제 돌려받나요?","acceptedAnswer":{"@type":"Answer","text":"배정받지 못한 증거금은 납입일과 같은 날 환불됩니다. 보통 청약 마감 뒤 영업일 기준 이틀 안팎이고, 증권사 안내와 투자설명서의 환불일을 확인해야 합니다."}},
+    {"@type":"Question","name":"환불금으로 다음 공모주에 바로 청약할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"환불일이 다음 종목의 청약 마감일보다 앞서면 가능합니다. 같은 날이면 환불이 마감 시간 뒤에 들어오는 경우가 많아 안전하지 않으므로 하루 이상 여유를 두는 편이 좋습니다."}}
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 바로가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">📈</span>
+      <span class="brand-text">
+        <strong>공모주 청약 계산기</strong>
+        <small>증거금 · 배정 · 수익률</small>
+      </span>
+    </a>
+    <nav class="tabs" role="tablist" aria-label="계산기 메뉴">
+      <button class="tab is-active" role="tab" aria-selected="true" aria-controls="panel-deposit" data-tab="deposit">증거금·배정</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-profit" data-tab="profit">수익률</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-turn" data-tab="turn">자금 회전</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-guide" data-tab="guide">이용 안내</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ================= 증거금·배정 ================= -->
+  <section id="panel-deposit" class="view is-active" role="tabpanel" aria-label="증거금·배정 계산기">
+    <div class="hero-sm">
+      <div class="wrap">
+        <p class="eyebrow">증거금 · 배정 예상</p>
+        <h1>얼마 넣고, <span class="hl">몇 주</span> 받을까</h1>
+        <p class="lead">공모가와 청약 주수를 넣으면 필요 증거금, 균등·비례 배정 예상 주수, 배정 뒤 돌려받을 환불금이 바로 나옵니다.</p>
+        <ul class="chips-stat">
+          <li>증거금률 <b>50%</b> 기준</li>
+          <li>균등 <b>50%</b> + 비례 <b>50%</b></li>
+          <li>사사오입 · 절사 <b>동시 표시</b></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="ad-slot" aria-label="광고 영역">
+        <!-- AdSense: 여기에 <ins class="adsbygoogle" ...></ins> 코드와 스크립트를 넣으세요 -->
+        <span>ADVERTISEMENT</span>
+      </div>
+    </div>
+
+    <div class="wrap grid-main">
+      <form class="panel" autocomplete="off" onsubmit="return false">
+        <h2 class="panel-title">청약 조건</h2>
+
+        <div class="field">
+          <div class="field-head"><span>공모가</span><em>확정 공모가로 입력</em></div>
+          <div class="input-row">
+            <input class="num" id="p1-price" type="text" inputmode="numeric" value="10,000" aria-label="공모가(원)">
+            <span class="unit">원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>최소 청약 주수</span><em>증권사·종목별로 다름</em></div>
+          <div class="chips" id="p1-min-chips" data-target="p1-min">
+            <button type="button" class="chip is-on" data-v="10">10주</button>
+            <button type="button" class="chip" data-v="20">20주</button>
+            <button type="button" class="chip" data-v="30">30주</button>
+          </div>
+          <div class="input-row compact">
+            <input class="num" id="p1-min" type="text" inputmode="numeric" value="10" aria-label="최소 청약 주수">
+            <span class="unit">주</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>청약 증거금률</span><em>일반청약자 대부분 50%</em></div>
+          <div class="chips" id="p1-dep-chips" data-target="p1-dep">
+            <button type="button" class="chip is-on" data-v="50">50%</button>
+            <button type="button" class="chip" data-v="100">100%</button>
+          </div>
+          <div class="input-row compact">
+            <input class="num" id="p1-dep" type="text" inputmode="numeric" value="50" aria-label="증거금률(%)">
+            <span class="unit">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>청약 방식</span><em>둘 중 하나로 입력</em></div>
+          <div class="seg" role="group" aria-label="청약 방식">
+            <button type="button" class="seg-btn is-on" id="mode-cash" data-mode="cash">가용 자금</button>
+            <button type="button" class="seg-btn" id="mode-shares" data-mode="shares">청약 주수</button>
+          </div>
+          <div class="input-row" id="wrap-cash">
+            <input class="num" id="p1-cash" type="text" inputmode="numeric" value="500" aria-label="가용 자금(만 원)">
+            <span class="unit">만 원</span>
+          </div>
+          <div class="input-row" id="wrap-shares" hidden>
+            <input class="num" id="p1-shares" type="text" inputmode="numeric" value="1,000" aria-label="청약 주수">
+            <span class="unit">주</span>
+          </div>
+          <p class="hint" id="p1-shares-hint"></p>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>예상 경쟁률 <b class="tag" id="p1-ratio-label">1,000 : 1</b></span><em>비례배정 기준</em></div>
+          <input type="range" id="p1-ratio" min="50" max="4000" step="50" value="1000" aria-label="예상 경쟁률 슬라이더">
+          <div class="range-scale"><span>50:1</span><span>1,000:1</span><span>2,000:1</span><span>4,000:1</span></div>
+          <div class="input-row compact">
+            <input class="num" id="p1-ratio-num" type="text" inputmode="numeric" value="1,000" aria-label="예상 경쟁률">
+            <span class="unit">: 1</span>
+          </div>
+          <p class="hint">청약 주수 기준 경쟁률입니다. 마감 뒤 공시되는 최종 경쟁률로 다시 계산해 보세요.</p>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>균등 예상 배정</span><em>0 ~ 2주, 계좌 1개 기준</em></div>
+          <div class="chips" id="p1-eq-chips" data-target="p1-eq">
+            <button type="button" class="chip" data-v="0.5">0.5주</button>
+            <button type="button" class="chip is-on" data-v="1">1주</button>
+            <button type="button" class="chip" data-v="2">2주</button>
+          </div>
+          <div class="input-row compact">
+            <input class="num" id="p1-eq" type="text" inputmode="decimal" value="1" aria-label="균등 예상 배정 주수">
+            <span class="unit">주</span>
+          </div>
+        </div>
+
+        <details class="adv">
+          <summary>고급 설정</summary>
+          <div class="field">
+            <div class="field-head"><span>일반청약자 물량 중 균등 비중</span><em>최소 50%</em></div>
+            <div class="input-row compact">
+              <input class="num" id="p1-eqpct" type="text" inputmode="numeric" value="50" aria-label="균등 비중(%)">
+              <span class="unit">%</span>
+            </div>
+            <p class="hint">균등 비중이 50%면 비례배정 물량도 50%입니다. 종목별 투자설명서의 배정 비율을 확인하세요.</p>
+          </div>
+        </details>
+      </form>
+
+      <div class="result-col">
+        <section class="panel result-panel" aria-live="polite">
+          <div class="result-top">
+            <p class="result-label">필요 증거금</p>
+            <p class="result-big"><span id="r1-deposit">0</span><small>원</small></p>
+            <p class="result-sub" id="r1-sub"></p>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat"><span>청약 주수</span><b id="r1-shares">0주</b></div>
+            <div class="stat"><span>청약 금액</span><b id="r1-amount">0원</b></div>
+            <div class="stat"><span>증거금률</span><b id="r1-rate">50%</b></div>
+          </div>
+
+          <h3 class="sub-title">배정 예상</h3>
+          <div class="alloc-list">
+            <div class="alloc-row"><span>균등 배정</span><b id="r1-equal">0주</b></div>
+            <div class="alloc-row"><span>비례 배정 <em id="r1-prop-note"></em></span><b id="r1-prop">0주</b></div>
+            <div class="alloc-row total"><span>총 예상 배정</span><b id="r1-total">0주</b></div>
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar"><div class="bar-fill" id="r1-bar"></div></div>
+            <p class="hint" id="r1-bar-note"></p>
+          </div>
+
+          <div class="split">
+            <div><span>배정금액</span><b id="r1-alloc-amount">0원</b></div>
+            <div><span>환불금</span><b id="r1-refund">0원</b></div>
+          </div>
+
+          <div class="callout" id="r1-thresh"></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="r1-copy">결과 복사</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="r1-to-profit">수익률로 넘기기 →</button>
+          </div>
+        </section>
+
+        <div class="ad-slot ad-side" aria-label="광고 영역">
+          <span>ADVERTISEMENT</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 수익률 ================= -->
+  <section id="panel-profit" class="view" role="tabpanel" aria-label="수익률·손익분기 계산기" hidden>
+    <div class="hero-sm">
+      <div class="wrap">
+        <p class="eyebrow">손익분기 · 목표 수익률</p>
+        <h1>몇 원에 팔면 <span class="hl">남는 걸까</span></h1>
+        <p class="lead">수수료까지 넣은 손익분기 매도가와, 상장일 시초가별 순수익·수익률표를 확인하세요.</p>
+      </div>
+    </div>
+
+    <div class="wrap grid-main">
+      <form class="panel" autocomplete="off" onsubmit="return false">
+        <h2 class="panel-title">매도 조건</h2>
+
+        <div class="field">
+          <div class="field-head"><span>배정(예상) 주수</span><em>1번 계산기와 연동</em></div>
+          <div class="input-row">
+            <input class="num" id="p2-shares" type="text" inputmode="numeric" value="1" aria-label="배정 예상 주수">
+            <span class="unit">주</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>공모가</span><em>배정금액 기준</em></div>
+          <div class="input-row">
+            <input class="num" id="p2-price" type="text" inputmode="numeric" value="10,000" aria-label="공모가(원)">
+            <span class="unit">원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>증권사 청약 수수료</span><em>종목 1건 기준</em></div>
+          <div class="chips" id="p2-fee-chips" data-target="p2-fee">
+            <button type="button" class="chip" data-v="0">0원</button>
+            <button type="button" class="chip" data-v="1500">1,500원</button>
+            <button type="button" class="chip is-on" data-v="2000">2,000원</button>
+          </div>
+          <div class="input-row compact">
+            <input class="num" id="p2-fee" type="text" inputmode="numeric" value="2,000" aria-label="청약 수수료(원)">
+            <span class="unit">원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>매도 비용률</span><em>수수료 + 유관기관제비용</em></div>
+          <div class="input-row compact">
+            <input class="num" id="p2-sellrate" type="text" inputmode="decimal" value="0.015" aria-label="매도 비용률(%)">
+            <span class="unit">%</span>
+          </div>
+          <p class="hint">온라인 매도 수수료와 유관기관제비용을 합치면 0.015% 안팎입니다. 거래세가 붙는 시장이라면 그만큼 더해 주세요.</p>
+        </div>
+      </form>
+
+      <div class="result-col">
+        <section class="panel result-panel" aria-live="polite">
+          <div class="result-top">
+            <p class="result-label">손익분기 매도가</p>
+            <p class="result-big"><span id="r2-be">0</span><small>원</small></p>
+            <p class="result-sub" id="r2-be-sub"></p>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat"><span>투입 원금</span><b id="r2-basis">0원</b></div>
+            <div class="stat"><span>청약 수수료</span><b id="r2-fee">0원</b></div>
+            <div class="stat"><span>매도 비용률</span><b id="r2-rate">0%</b></div>
+          </div>
+
+          <h3 class="sub-title">상장일 매도 시나리오</h3>
+          <div class="table-wrap">
+            <table class="calc-table">
+              <thead>
+                <tr><th scope="col">구분</th><th scope="col">매도가</th><th scope="col">순수익</th><th scope="col">수익률</th></tr>
+              </thead>
+              <tbody id="r2-rows"></tbody>
+            </table>
+          </div>
+          <p class="hint">매도가는 호가단위로 올림했습니다. 수익률은 투입 원금(공모가 × 주수 + 청약 수수료) 대비입니다. 상장일 가격제한폭은 공모가의 60~400%입니다.</p>
+        </section>
+
+        <div class="ad-slot ad-side" aria-label="광고 영역">
+          <span>ADVERTISEMENT</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 자금 회전 ================= -->
+  <section id="panel-turn" class="view" role="tabpanel" aria-label="자금 회전 계산기" hidden>
+    <div class="hero-sm">
+      <div class="wrap">
+        <p class="eyebrow">환불금 연계</p>
+        <h1>한 번의 자금으로 <span class="hl">두 종목</span></h1>
+        <p class="lead">A 종목 환불일과 B 종목 마감일을 비교해, 기다렸다 이어 탈 수 있는지 아니면 나눠 넣어야 하는지 계산합니다.</p>
+      </div>
+    </div>
+
+    <div class="wrap grid-main">
+      <form class="panel" autocomplete="off" onsubmit="return false">
+        <h2 class="panel-title">일정과 자금</h2>
+
+        <div class="chips preset-row" id="preset-row">
+          <button type="button" class="chip is-on" data-preset="0">① 마더스 → 데스틴</button>
+          <button type="button" class="chip" data-preset="1">② 마더스 → 다비오</button>
+          <button type="button" class="chip" data-preset="2">③ 다비오 → 데스틴</button>
+        </div>
+        <p class="hint" id="preset-note"></p>
+
+        <div class="field">
+          <div class="field-head"><span>가용 자금</span><em>이 돈으로만</em></div>
+          <div class="input-row">
+            <input class="num" id="p3-cash" type="text" inputmode="numeric" value="500" aria-label="가용 자금(만 원)">
+            <span class="unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span>예상 경쟁률</span><em>두 종목 공통</em></div>
+          <div class="input-row compact">
+            <input class="num" id="p3-ratio" type="text" inputmode="numeric" value="1,500" aria-label="예상 경쟁률">
+            <span class="unit">: 1</span>
+          </div>
+        </div>
+
+        <div class="two-cards">
+          <fieldset class="mini-card">
+            <legend>A 종목 <span class="mini-tag">먼저 청약</span></legend>
+            <label class="mini-field"><span>종목명</span><input type="text" id="p3-a-name" value="마더스제약"></label>
+            <label class="mini-field"><span>공모가</span>
+              <span class="input-row compact"><input class="num" id="p3-a-price" type="text" inputmode="numeric" value="14,500" aria-label="A 공모가"><span class="unit">원</span></span>
+            </label>
+            <label class="mini-field"><span>최소 주수</span>
+              <span class="input-row compact"><input class="num" id="p3-a-min" type="text" inputmode="numeric" value="10" aria-label="A 최소 주수"><span class="unit">주</span></span>
+            </label>
+            <label class="mini-field"><span>청약 시작</span><input type="date" id="p3-a-start" value="2026-12-08"></label>
+            <label class="mini-field"><span>청약 마감</span><input type="date" id="p3-a-end" value="2026-12-09"></label>
+            <label class="mini-field"><span>환불일</span><input type="date" id="p3-a-refund" value="2026-12-11"></label>
+          </fieldset>
+
+          <fieldset class="mini-card">
+            <legend>B 종목 <span class="mini-tag">이어서</span></legend>
+            <label class="mini-field"><span>종목명</span><input type="text" id="p3-b-name" value="데스틴파워"></label>
+            <label class="mini-field"><span>공모가</span>
+              <span class="input-row compact"><input class="num" id="p3-b-price" type="text" inputmode="numeric" value="11,000" aria-label="B 공모가"><span class="unit">원</span></span>
+            </label>
+            <label class="mini-field"><span>최소 주수</span>
+              <span class="input-row compact"><input class="num" id="p3-b-min" type="text" inputmode="numeric" value="10" aria-label="B 최소 주수"><span class="unit">주</span></span>
+            </label>
+            <label class="mini-field"><span>청약 시작</span><input type="date" id="p3-b-start" value="2026-12-11"></label>
+            <label class="mini-field"><span>청약 마감</span><input type="date" id="p3-b-end" value="2026-12-14"></label>
+            <label class="mini-field"><span>환불일</span><input type="date" id="p3-b-refund" value="2026-12-16"></label>
+          </fieldset>
+        </div>
+
+        <div class="field" id="split-field">
+          <div class="field-head"><span>자금 배분 <b class="tag" id="p3-split-label">A 50%</b></span><em>A에 넣을 비중</em></div>
+          <input type="range" id="p3-split" min="0" max="100" step="5" value="50" aria-label="자금 배분 비율">
+          <p class="hint">겹치는 구간에서는 A에 넣은 증거금을 B에 쓸 수 없습니다. 남는 돈은 B로 보냅니다.</p>
+        </div>
+      </form>
+
+      <div class="result-col">
+        <section class="panel result-panel" aria-live="polite">
+          <div class="verdict" id="r3-verdict"></div>
+
+          <div class="timeline" id="r3-timeline"></div>
+
+          <div class="stat-grid two">
+            <div class="stat"><span id="r3-a-need-label">A 필요 증거금</span><b id="r3-a-dep">0원</b></div>
+            <div class="stat"><span id="r3-b-need-label">B 필요 증거금</span><b id="r3-b-dep">0원</b></div>
+          </div>
+
+          <div class="callout" id="r3-note"></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="r3-copy">계획 복사</button>
+          </div>
+        </section>
+
+        <div class="ad-slot ad-side" aria-label="광고 영역">
+          <span>ADVERTISEMENT</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 이용 안내 ================= -->
+  <section id="panel-guide" class="view" role="tabpanel" aria-label="이용 안내" hidden>
+    <div class="hero-sm">
+      <div class="wrap">
+        <p class="eyebrow">읽어 두면 좋은 것</p>
+        <h1>계산기가 쓰는 <span class="hl">숫자의 근거</span></h1>
+        <p class="lead">증거금, 균등·비례배정, 따블·따따블, 환불일까지 실제 청약 구조 그대로 설명합니다.</p>
+      </div>
+    </div>
+
+    <div class="wrap guide">
+      <article class="panel">
+        <h2>1. 증거금은 청약 금액의 절반</h2>
+        <p>증거금 = <b>청약 주수 × 공모가 × 증거금률</b>입니다. 일반청약자 증거금률은 대부분 50%라서, 공모가 1만 원짜리를 100주 청약하면 50만 원을 넣습니다. 증권사·종목별로 100%를 요구하는 경우도 있으니 청약 전 투자설명서의 증거금률을 확인하세요.</p>
+        <p>청약 주수는 증권사가 정한 최소 청약 주수(보통 10주)의 배수로 넣습니다. 최소 주수보다 적으면 접수가 되지 않습니다.</p>
+
+        <h2>2. 배정은 균등 + 비례</h2>
+        <p>일반청약자 몫은 절반 이상을 <b>균등배정</b>으로 모든 청약자에게 똑같이 나누고, 나머지를 <b>비례배정</b>으로 청약 주수에 따라 나눕니다. 그래서 1주만 청약해도 균등 몫으로 1주 안팎을 받을 수 있고, 크게 넣을수록 비례 몫이 늘어납니다.</p>
+        <p>비례배정 예상 주수는 <b>내 청약 주수 × (1 − 균등 비중) ÷ 경쟁률</b>로 계산합니다. 경쟁률 1,000:1에 1,000주를 청약하면 비례 몫은 0.5주 수준입니다. 여기에 사사오입(0.5 이상이면 1주)과 절사(버림)를 함께 표시해, 실제 배정이 어느 쪽에 가까운지 볼 수 있게 했습니다.</p>
+        <p>계산기의 <b>추가납입 경계선</b>은 한 주를 더 받기 위해 청약을 얼마나 더 넣어야 하는지를 알려 줍니다. 경쟁률이 높을수록 이 경계가 빠르게 멀어집니다.</p>
+
+        <h2>3. 따블은 2배, 따따블은 4배</h2>
+        <p>따블은 공모가의 2배(+100%), 따따블은 4배(+300%)입니다. 상장일 가격제한폭은 공모가의 60~400%로 정해져 있어서, 따따블이 상장일에 오를 수 있는 최대치입니다. 첫날 400%까지 오른 뒤 다음 날부터는 정상 가격제한폭(±30%)이 적용됩니다.</p>
+
+        <h2>4. 수수료는 두 번 나갑니다</h2>
+        <p>청약할 때 증권사 청약 수수료(보통 2,000원, 종목 1건 기준)가 붙고, 매도할 때 매도 수수료와 유관기관제비용(약 0.015%)이 붙습니다. 배정 주수가 적을수록 수수료가 수익률을 크게 깎기 때문에, 손익분기 매도가는 1주만 배정됐을 때 특히 높아집니다.</p>
+
+        <h2>5. 환불일이 자금 회전의 전부</h2>
+        <p>배정받지 못한 증거금은 납입일과 같은 날 환불됩니다. 보통 청약 마감 뒤 영업일 기준 이틀 안팎이고, 증권사 안내와 투자설명서에 적힌 환불일이 기준입니다. 환불일이 다음 종목의 청약 마감일보다 앞서면 같은 돈으로 두 종목을 이어서 청약할 수 있습니다.</p>
+        <p>환불일과 마감일이 같은 날이면, 환불금이 마감 시간 뒤에 들어오는 경우가 많아 안전하지 않습니다. 하루 이상 여유를 두는 편이 좋습니다.</p>
+
+        <h2>자주 묻는 질문</h2>
+        <details><summary>한 종목을 여러 증권사에 청약할 수 있나요?</summary><p>안 됩니다. 한 공모주는 주관·인수 증권사 중 한 곳에서만 청약할 수 있고, 중복 청약은 모두 무효가 될 수 있습니다.</p></details>
+        <details><summary>균등배정은 얼마를 넣어야 유리한가요?</summary><p>균등 몫은 청약 금액과 상관없이 나뉘므로 최소 주수만 넣어도 참여할 수 있습니다. 다만 청약 건수가 많을수록 1인당 균등 몫은 줄어듭니다.</p></details>
+        <details><summary>경쟁률은 언제 알 수 있나요?</summary><p>청약 마감 뒤 증권사가 공시합니다. 청약 중에는 실시간 경쟁률이 보이기도 하지만 마감까지 크게 오르기 때문에, 계산기에서는 마감 뒤 최종 경쟁률로 다시 확인하는 것을 권합니다.</p></details>
+        <details><summary>계산 결과대로 배정되나요?</summary><p>아니요. 이 계산기는 경쟁률과 균등 비중을 가정한 추정치입니다. 실제 배정은 청약 건수와 배정 방식에 따라 달라지고, 최종 배정은 증권사 안내를 따릅니다.</p></details>
+
+        <div class="disclaimer">
+          <p><b>참고용 안내</b> · 이 계산기의 결과는 입력한 조건으로 계산한 추정치이며 투자 권유가 아닙니다. 공모가, 증거금률, 최소 청약 주수, 환불일, 수수료는 종목과 증권사에 따라 다르므로 청약 전 투자설명서와 증권사 공지를 확인하세요. 투자 판단과 그 결과는 투자자 본인에게 있습니다.</p>
+        </div>
+      </article>
+
+      <div class="ad-slot" aria-label="광고 영역">
+        <span>ADVERTISEMENT</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-brand">📈 공모주 청약 계산기</p>
+    <p class="foot-links"><a href="./privacy.html">개인정보처리방침</a><span aria-hidden="true">·</span><a href="#main">맨 위로</a></p>
+    <p class="foot-note">계산 결과는 참고용 추정치이며 투자 권유가 아닙니다.</p>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/calc.js?v=1"></script>
+<script src="assets/app.js?v=1"></script>
+</body>
+</html>
