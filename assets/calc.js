@@ -219,17 +219,17 @@
     return res;
   }
 
-  /* ---------- 실제 공모주 일정 (2026-12-07 저녁 기준)
+  /* ---------- 실제 공모주 일정 (2026-12-09 기준)
      확정공모가가 공고되지 않은 종목은 희망밴드 상단으로 계산하고 bandTop 표시.
      마더스제약(12/7)·이노보테라퓨틱스(12/4)는 공모 철회로 청약이 취소돼 목록에서 뺐다. */
   var STOCKS = [
     {
-      id: "davio", name: "다비오", week: "이번 주", price: 16600, bandTop: true,
+      id: "davio", name: "다비오", week: "이번 주", price: 10000, bandTop: false,
       band: "12,300~16,600", minUnit: 10, minChecked: true, fee: 2000, depositPct: 50,
       broker: "대신증권", start: "2026-12-09", end: "2026-12-10", refund: "2026-12-14", listen: "상장 예정 12/18"
     },
     {
-      id: "interx", name: "인터엑스", week: "이번 주", price: 13000, bandTop: true,
+      id: "interx", name: "인터엑스", week: "이번 주", price: 8000, bandTop: false,
       band: "10,000~13,000", minUnit: 20, minChecked: true, fee: 2000, depositPct: 50,
       broker: "한국투자증권", start: "2026-12-09", end: "2026-12-10", refund: "2026-12-14", listen: "BNK투자증권은 최소 50주"
     },
