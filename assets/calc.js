@@ -234,7 +234,7 @@
       broker: "한국투자증권", start: "2026-12-09", end: "2026-12-10", refund: "2026-12-14", listen: "BNK투자증권은 최소 50주"
     },
     {
-      id: "destin", name: "데스틴파워", week: "이번 주", price: 11000, bandTop: true,
+      id: "destin", name: "데스틴파워", week: "이번 주", price: 6000, bandTop: false,
       band: "8,000~11,000", minUnit: 10, minChecked: true, fee: 2000, depositPct: 50,
       broker: "한국투자증권", start: "2026-12-11", end: "2026-12-14", refund: "2026-12-16", listen: "상장 예정 12/22"
     },
@@ -242,11 +242,6 @@
       id: "xenon", name: "제논", week: "다음 주", price: 12200, bandTop: true,
       band: "9,700~12,200", minUnit: 20, minChecked: true, fee: 2000, depositPct: 50,
       broker: "삼성증권", start: "2026-12-14", end: "2026-12-15", refund: "2026-12-17", listen: ""
-    },
-    {
-      id: "kte", name: "KTE", week: "다음 주", price: 23000, bandTop: true,
-      band: "19,000~23,000", minUnit: 10, minChecked: false, fee: 2000, depositPct: 50,
-      broker: "NH투자증권", start: "2026-12-14", end: "2026-12-15", refund: "2026-12-17", listen: ""
     },
     {
       id: "mds", name: "엠디에스코리아", week: "다음 주", price: 11500, bandTop: true,
