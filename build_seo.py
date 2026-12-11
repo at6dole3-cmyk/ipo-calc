@@ -297,7 +297,27 @@ def num(x):
 def pct(x, digits=2):
     if x is None:
         return "–"
+    if 0 < abs(x) < 0.01:
+        digits = 3
     return ("%." + str(digits) + "f%%") % x
+
+
+def _batchim(word):
+    """마지막 글자에 받침이 있으면 True (한글 음절 기준)"""
+    ch = word[-1]
+    if "가" <= ch <= "힣":
+        return (ord(ch) - 0xAC00) % 28 != 0
+    return False
+
+
+def eul(word):
+    """을/를"""
+    return word + ("을" if _batchim(word) else "를")
+
+
+def neun(word):
+    """은/는"""
+    return word + ("은" if _batchim(word) else "는")
 
 
 def eok(v):
@@ -635,7 +655,7 @@ def fact_cells(m):
             "blue" if isinstance(inf.get("instComp"), (int, float)) else "",
         ),
         "lockup": (
-            ("%.2f%%" % inf["lockup"]) if isinstance(inf.get("lockup"), (int, float)) else "발표 전",
+            pct(inf["lockup"]) if isinstance(inf.get("lockup"), (int, float)) else "발표 전",
             inf.get("lockupAt") or "",
             "blue" if isinstance(inf.get("lockup"), (int, float)) else "",
         ),
@@ -645,8 +665,8 @@ def fact_cells(m):
             "blue" if isinstance(inf.get("retailComp"), (int, float)) else "",
         ),
         "float": (
-            ("%s · %s" % (pct(inf.get("floatPct")), eok(inf.get("floatAmount")))) if inf.get("floatPct") else "–",
-            "주식 %s주 (보호예수 제외)" % won(inf.get("floatShares")) if inf.get("floatShares") else "",
+            ("%s · %s" % (pct(inf.get("floatPct")), eok(inf.get("floatAmount")))) if inf.get("floatPct") else "산정 전",
+            ("주식 %s주 (보호예수 제외)" % won(inf.get("floatShares"))) if inf.get("floatShares") else "공모 물량 변경 반영 전 · 재공시 후 갱신",
             "red",
         ),
         "limit": (inf.get("limit") or "–", "증권사별 최대 청약 주수", ""),
@@ -878,7 +898,7 @@ def stock_page(m, models, info):
           <tbody>{schedule_rows or '<tr><td colspan="3">공모 철회로 청약 일정이 없습니다.</td></tr>'}</tbody>
         </table>
       </div>
-      <p class="ipo-p" style="margin-top:12px">청약 증거금은 <b>청약 주수 × 공모가 × 증거금률({m['depositPct']}%)</b>입니다. {e(name)}는 최소 {e(num(m['minUnit']))}주부터 청약할 수 있어 <b>최소 증거금 {e(won(min_dep))}원</b>이 필요하고, 배정받지 못한 금액은 환불일 {e(mdtxt(m['refund']) if m['refund'] else '–')}에 돌려받습니다. 일반청약자는 균등배정(최소 50%)과 비례배정으로 나눠 받으므로, 소액은 균등 몫이 사실상 전부입니다.</p>
+      <p class="ipo-p" style="margin-top:12px">청약 증거금은 <b>청약 주수 × 공모가 × 증거금률({m['depositPct']}%)</b>입니다. {e(neun(name))} 최소 {e(num(m['minUnit']))}주부터 청약할 수 있어 <b>최소 증거금 {e(won(min_dep))}원</b>이 필요하고, 배정받지 못한 금액은 환불일 {e(mdtxt(m['refund']) if m['refund'] else '–')}에 돌려받습니다. 일반청약자는 균등배정(최소 50%)과 비례배정으로 나눠 받으므로, 소액은 균등 몫이 사실상 전부입니다.</p>
       <a class="ipo-cta-big" href="{calc_href}">{e(calc_label)}<small>가용 자금만 넣으면 필요 증거금·균등·비례 배정·환불금이 자동 계산됩니다</small></a>
     </section>
 
@@ -937,7 +957,7 @@ def stock_faq(m, info):
                 "%s 기관 경쟁률과 의무보유확약은 얼마인가요?" % name,
                 "기관 수요예측 경쟁률은 %.2f:1(%s)이고 의무보유확약 비율은 %s입니다. 확약 비율이 높을수록 상장 직후 매물 부담이 작고, 확정 공모가가 희망밴드 상단에 가까울수록 수요가 강했다는 뜻입니다." % (
                     info["instComp"], info.get("instCompAt") or "수요예측 결과",
-                    ("%.2f%%" % info["lockup"]) if isinstance(info.get("lockup"), (int, float)) else "발표 전"),
+                    pct(info["lockup"]) if isinstance(info.get("lockup"), (int, float)) else "발표 전"),
             ))
         faq.append((
             "%s 따블·따따블이면 얼마를 벌 수 있나요?" % name,
@@ -953,7 +973,7 @@ def stock_faq(m, info):
         faq.append(("%s 공모주는 청약할 수 있나요?" % name,
                     "%s는 수요예측 뒤 공모가 철회되어 청약이 취소되었습니다. 철회 종목은 증권사 청약 화면에도 뜨지 않습니다." % name))
     faq.append(("공모주 계산기로 %s 배정 주수를 바로 볼 수 있나요?" % name,
-                "네. 계산기에서 %s를 고르면 최소 증거금으로 자동 설정되고, 가용 자금을 바꾸면 필요 증거금·균등·비례 배정 예상 주수·환불금·손익분기 매도가·따블 수익이 한 화면에서 다시 계산됩니다." % name))
+                "네. 계산기에서 %s 고르면 최소 증거금으로 자동 설정되고, 가용 자금을 바꾸면 필요 증거금·균등·비례 배정 예상 주수·환불금·손익분기 매도가·따블 수익이 한 화면에서 다시 계산됩니다." % eul(name)))
     return faq
 
 

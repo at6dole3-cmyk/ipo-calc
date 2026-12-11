@@ -623,10 +623,17 @@
 
     var basePrice = (typeof info.confirmed === "number" && info.confirmed > 0) ? info.confirmed : s.price;
     var floatAmt = info.floatShares > 0 ? info.floatShares * basePrice : info.floatAmount;
-    $("cc-float").textContent = "약 " + eok(floatAmt) + " (" + (Math.round((info.floatPct || 0) * 100) / 100) + "%)";
-    $("cc-sum-float").textContent = "예상 유통 " + eokShort(floatAmt);
-    $("cc-float-note").textContent = (typeof info.confirmed === "number" && info.confirmed > 0 ? "확정 공모가 " : "밴드 상단 ") +
-      fmtInt(basePrice) + "원 기준";
+    if (floatAmt > 0 && info.floatPct > 0) {
+      $("cc-float").textContent = "약 " + eok(floatAmt) + " (" + (Math.round(info.floatPct * 100) / 100) + "%)";
+      $("cc-sum-float").textContent = "예상 유통 " + eokShort(floatAmt);
+      $("cc-float-note").textContent = (typeof info.confirmed === "number" && info.confirmed > 0 ? "확정 공모가 " : "밴드 상단 ") +
+        fmtInt(basePrice) + "원 기준";
+    } else {
+      /* 공모 물량이 바뀌어 유통물량 공시를 아직 못 받은 종목 — 숫자를 지어내지 않는다 */
+      $("cc-float").textContent = "산정 전";
+      $("cc-sum-float").textContent = "유통 산정 전";
+      $("cc-float-note").textContent = "공모 물량 변경 반영 전 · 재공시 후 갱신";
+    }
 
     $("cc-brokers").textContent = info.brokers || "–";
     $("cc-limit").textContent = info.limit ? "일반청약 한도 " + info.limit : "";
