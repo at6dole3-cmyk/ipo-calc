@@ -14,8 +14,14 @@
      floatAmount   밴드 상단 기준 예상 유통금액(원)
      brokers       주관사
      limit         일반청약 한도 (증권사별)
+     rating        매력도 등급 1~5 정수 (보수적 5단계). 수요예측 결과 발표 전이면 null
+     ratingLabel   화면에 그대로 쓰는 등급 표기 (예: "★★☆☆☆ (2/5 · 보수적)")
+     ratingNote    등급 근거 한 줄 — 공시된 수치만으로 적습니다
      updated       이 데이터의 기준일
    숫자는 확인된 공시 값만 넣고, 발표 전 값은 null로 둡니다.
+   매력도 등급은 기관 경쟁률·의무보유확약·유통물량·공모가 밴드 위치를 종합해
+   보수적으로 매기며(기관 1,000:1 미만·일반 2,000:1 미만은 '뜨겁다'로 보지 않음),
+   수치가 바뀌면 ratingLabel·ratingNote도 함께 고칩니다.
 
    「월간 일정」·「주간 달력」 데이터:
      month         달력 기준 월 ("YYYY-MM")
@@ -52,7 +58,10 @@ window.IPO_INFO = {
       brokers: "대신증권",
       limit: "8,000~10,000주",
       offerAmount: 8500000000,
-      listing: "12/18 상장 예정"
+      listing: "12/18 상장 예정",
+      rating: 2,
+      ratingLabel: "★★☆☆☆ (2/5 · 보수적)",
+      ratingNote: "기관 74.28:1·확약 0.01%·일반 5.22:1로 수급이 약하고 유통 37.77% 부담. 하단 미만(10,000원) 확정은 방어 요소"
     },
     interx: {
       summary: "제조 현장에 AI를 붙이는 자율제조(AX) 솔루션 기업",
@@ -73,7 +82,10 @@ window.IPO_INFO = {
       brokers: "한국투자증권 · BNK투자증권",
       limit: "한투 11,000~13,000주 · BNK 7,500~9,000주",
       offerAmount: 19200000000,
-      listing: "12/21 상장 예정"
+      listing: "12/21 상장 예정",
+      rating: 1,
+      ratingLabel: "★☆☆☆☆ (1/5 · 주의)",
+      ratingNote: "기관 83.81:1·확약 0.08%, 일반청약 한투 1.77:1·BNK 미달(0.15:1)로 수급 부담이 매우 큼"
     },
     destin: {
       summary: "발전용 연료전지 인버터와 ESS용 PCS를 만드는 전력변환장치 기업",
@@ -94,7 +106,10 @@ window.IPO_INFO = {
       brokers: "한국투자증권",
       limit: "9,000~11,000주",
       offerAmount: 12000000000,
-      listing: "12/22 상장 예정"
+      listing: "12/22 상장 예정",
+      rating: 2,
+      ratingLabel: "★★☆☆☆ (2/5 · 보수적)",
+      ratingNote: "공모가를 밴드 하단 대비 25% 낮춘 6,000원으로 확정했으나, 기관 217:1·확약 1.85%·유통 39.25%로 수급이 약한 편"
     },
     xenon: {
       summary: "기업용 생성형 AI 전환(AX) 플랫폼 '제노스(GenOS)'를 운영하는 AI 솔루션 기업",
@@ -115,7 +130,10 @@ window.IPO_INFO = {
       brokers: "삼성증권",
       limit: "13,000~16,000주",
       offerAmount: 26840000000,
-      listing: "상장일 미정"
+      listing: "상장일 미정",
+      rating: null,
+      ratingLabel: "수요예측 발표 전",
+      ratingNote: "기관 경쟁률·의무보유확약 공시 후 매력도 등급이 산정됩니다."
     },
     kte: {
       summary: "선박·함정용 배전반과 잠수함 전력장비를 만드는 전력제어 기업",
@@ -157,7 +175,10 @@ window.IPO_INFO = {
       brokers: "미래에셋증권",
       limit: "28,000~33,000주",
       offerAmount: 25875000000,
-      listing: "상장일 미정"
+      listing: "상장일 미정",
+      rating: null,
+      ratingLabel: "수요예측 발표 전",
+      ratingNote: "기관 경쟁률·의무보유확약 공시 후 매력도 등급이 산정됩니다."
     },
     pgT: {
       summary: "화장품 소재·감열지 염료·이차전지 리튬염을 만드는 특수 정밀화학 기업",
@@ -178,7 +199,10 @@ window.IPO_INFO = {
       brokers: "한국투자증권 · 유안타증권",
       limit: "한투 9,000~11,000주 · 유안타 1,500주",
       offerAmount: 28000000000,
-      listing: "상장일 미정"
+      listing: "상장일 미정",
+      rating: null,
+      ratingLabel: "수요예측 발표 전",
+      ratingNote: "기관 경쟁률·의무보유확약 공시 후 매력도 등급이 산정됩니다."
     }
   },
 

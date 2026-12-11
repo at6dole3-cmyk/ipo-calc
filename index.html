@@ -41,7 +41,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/style.css?v=22">
+<link rel="stylesheet" href="assets/style.css?v=23">
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
@@ -192,13 +192,14 @@
         </div>
       </section>
 
-      <details class="company-card" id="company-card" aria-live="polite">
+      <details class="company-card" id="company-card" aria-live="polite" open>
         <summary class="fold-bar cc-fold">
           <span class="fold-emoji" aria-hidden="true">🏢</span>
           <span class="fold-label">선택 종목 핵심 정보</span>
           <span class="fold-dot" aria-hidden="true">·</span>
           <span class="fold-name" id="cc-name">데스틴파워</span>
           <span class="cc-market" id="cc-market">코스닥</span>
+          <span class="cc-rating-badge" id="cc-sum-rating" data-tone="pending" title="보수적 5단계 매력도 등급">등급 산정 전</span>
           <span class="fold-badge" id="cc-sum-float">예상 유통 338.5억</span>
           <span class="fold-right">
             <span class="fold-cta"><span class="when-closed">펼치기</span><span class="when-open">접기</span></span>
@@ -207,6 +208,14 @@
         </summary>
 
         <div class="cc-body">
+        <div class="cc-rating" id="cc-rating-box" data-tone="pending">
+          <div class="cc-rating-head">
+            <span class="cc-rating-cap">매력도 등급</span>
+            <b class="cc-rating-label" id="cc-rating-label">등급 산정 전</b>
+          </div>
+          <p class="cc-rating-note" id="cc-rating-note"></p>
+        </div>
+
         <p class="cc-summary" id="cc-summary"></p>
         <p class="cc-business" id="cc-business"></p>
 
@@ -779,7 +788,7 @@
 <script src="assets/calc.js?v=5"></script>
 <script src="assets/ipo-info.js?v=3"></script>
 <script src="assets/qa.js?v=2"></script>
-<script src="assets/app.js?v=16"></script>
+<script src="assets/app.js?v=17"></script>
 <script src="assets/shortcut.js?v=2" defer></script>
 </body>
 </html>

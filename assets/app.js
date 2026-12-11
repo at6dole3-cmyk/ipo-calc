@@ -549,6 +549,37 @@
     return (Math.round(v / 1e7) / 10).toLocaleString("ko-KR") + "억";
   }
 
+  /* 매력도 등급 (보수적 5단계): 4~5점 붉은 계열 · 3점 보통 · 1~2점 푸른 계열 · 발표 전 회색 */
+  function ratingTone(n) {
+    if (typeof n !== "number") return "pending";
+    if (n >= 4) return "high";
+    if (n === 3) return "mid";
+    return "low";
+  }
+  function ratingStars(n) {
+    var out = "";
+    for (var i = 1; i <= 5; i++) out += i <= n ? "★" : "☆";
+    return out;
+  }
+  function renderRating(info) {
+    var badge = $("cc-sum-rating");
+    var box = $("cc-rating-box");
+    var raw = info && typeof info.rating === "number" ? Math.round(info.rating) : null;
+    var n = raw !== null && raw >= 1 && raw <= 5 ? raw : null;
+    var tone = ratingTone(n);
+
+    if (badge) {
+      badge.textContent = n !== null ? ratingStars(n) : "등급 산정 전";
+      badge.setAttribute("data-tone", tone);
+      badge.setAttribute("aria-label", "매력도 " + (n !== null ? n + "점 / 5점" : "등급 산정 전"));
+    }
+    if (box) {
+      box.setAttribute("data-tone", tone);
+      $("cc-rating-label").textContent = (info && info.ratingLabel) || (n !== null ? ratingStars(n) + " (" + n + "/5)" : "등급 산정 전");
+      $("cc-rating-note").textContent = (info && info.ratingNote) || "";
+    }
+  }
+
   function renderCompanyInfo(s) {
     var card = $("company-card");
     if (!card) return;
@@ -558,6 +589,7 @@
 
     $("cc-name").textContent = s.name;
     $("cc-market").textContent = info.market || "코스닥";
+    renderRating(info);
     $("cc-summary").textContent = info.summary || "";
     $("cc-business").textContent = info.business || "";
 
