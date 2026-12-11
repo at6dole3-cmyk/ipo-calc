@@ -39,14 +39,15 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../assets/style.css?v=25">
 <style>
-.ipo-crumb{margin:0;padding:10px 0 0;font-size:12px;color:var(--muted)}
+.ipo-crumb{margin:0;padding:10px 18px 0;font-size:12px;color:var(--muted)}
 .ipo-crumb a{color:var(--muted);text-decoration:none}
 .ipo-crumb a:hover{color:var(--brand-d);text-decoration:underline}
 .ipo-crumb span[aria-current]{color:var(--ink);font-weight:700}
 .ipo-cta{flex:none;background:#fff;color:var(--navy);font-size:12.5px;font-weight:800;
   padding:8px 13px;border-radius:10px;text-decoration:none;white-space:nowrap}
 .ipo-cta:hover{background:#dce8ff}
-.ipo-main{padding:18px 0 40px;display:grid;gap:14px}
+.ipo-main{padding:18px 0 40px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.ipo-main>*{min-width:0}
 .ipo-h2{margin:0 0 12px;font-size:16.5px;letter-spacing:-.3px}
 .ipo-p{margin:0 0 10px;font-size:13.6px;line-height:1.72;color:var(--body);word-break:keep-all}
 .ipo-p:last-child{margin-bottom:0}
@@ -76,6 +77,8 @@
 .ipo-faq details:first-of-type{border-top:0;padding-top:0}
 .ipo-faq summary{font-size:13.8px;font-weight:800;cursor:pointer;letter-spacing:-.2px}
 .ipo-faq p{margin:7px 0 0;font-size:13.2px;line-height:1.7;color:var(--body);word-break:keep-all}
+/* 좁은 화면에서 공모가 범위(8,000~11,000원)가 칸을 넘지 않게 */
+@media(max-width:430px){.ipo-main .cc-value{font-size:13px;letter-spacing:-.5px}.ipo-main .cc-sub{font-size:10.2px}}
 .ipo-src{margin:12px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted)}
 .ipo-warn{background:#fff8ee;border:1px solid #f0e0b8;border-radius:12px;padding:12px 14px;
   font-size:12.8px;line-height:1.65;color:#7a5a12;margin:0 0 12px}
