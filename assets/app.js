@@ -17,8 +17,13 @@
   function fmtInt(v) {
     return Math.round(v || 0).toLocaleString("en-US");
   }
-  function setNum(el, v, decimal) {
-    if (!el) return;
+  /* 경쟁률·확약처럼 소수가 의미 있는 값: 정수면 그대로, 아니면 소수점 유지 */
+  function fmtRate(v, maxDigits) {
+    var d = maxDigits || 2;
+    var r = Math.round((v || 0) * Math.pow(10, d)) / Math.pow(10, d);
+    return String(r).replace(/\.0+$/, "");
+  }
+  function setNum(el, v, decimal) {    if (!el) return;
     if (decimal) {
       var s = String(Math.round((v || 0) * 1000) / 1000);
       el.value = s;
@@ -606,17 +611,16 @@
       : "확정: 수요예측 발표 전" + (info.confirmedAt ? " (" + info.confirmedAt + ")" : "");
 
     var hasInst = typeof info.instComp === "number" && info.instComp > 0;
-    $("cc-inst").textContent = hasInst ? fmtInt(info.instComp) + " : 1" : "발표 예정";
+    $("cc-inst").textContent = hasInst ? fmtRate(info.instComp) + " : 1" : "발표 예정";
     $("cc-inst-note").textContent = hasInst ? "수요예측 결과 확정" : (info.instCompAt || "수요예측 결과 공시 후");
 
     var hasLock = typeof info.lockup === "number";
-    $("cc-lockup").textContent = hasLock
-      ? (String(Math.round(info.lockup * 10) / 10) + "%")
-      : "발표 예정";
+    /* 65.52 → 65.52, 0.003 → 0.003 (작은 확약 비율을 0%로 잃지 않게) */
+    $("cc-lockup").textContent = hasLock ? fmtRate(info.lockup, 3) + "%" : "발표 예정";
     $("cc-lockup-note").textContent = hasLock ? "참여 수량 기준" : (info.lockupAt || "수요예측 결과 공시 후");
 
     var hasRetail = typeof info.retailComp === "number" && info.retailComp > 0;
-    $("cc-retail").textContent = hasRetail ? fmtInt(info.retailComp) + " : 1" : "청약 마감 후 반영";
+    $("cc-retail").textContent = hasRetail ? fmtRate(info.retailComp) + " : 1" : "청약 마감 후 반영";
     $("cc-retail-note").textContent = hasRetail
       ? "실제 경쟁률 · 계산기에 자동 반영"
       : (info.retailClosed ? info.retailClosed + " · 계산은 예상 1,000:1" : "계산은 예상 1,000:1");
