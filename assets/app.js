@@ -684,15 +684,16 @@
     syncChipGroup("p1-dep-chips", s.depositPct || 50);
     syncChipGroup("p1-eq-chips", 1);
 
-    /* 가용 자금 기본값 = 최소 청약 증거금 (예: 10주 × 6,000원 × 50% = 30,000원 → 3만 원) */
+    /* 가용 자금 기본값 = 최소 청약 증거금 (예: 10주 × 6,000원 × 50% = 30,000원 → 3만 원)
+       만 원 단위로 **올림**한다. 내림하면 최소 증거금보다 적어져 배정 0주가 되는 경우가 생긴다. */
     var minDeposit = C.depositFor(s.minUnit, s.price, s.depositPct || 50);
-    var minMan = Math.round(minDeposit / 1000) / 10;
+    var minMan = Math.ceil(minDeposit / 10000) || 1;
     if (mode !== "cash") setMode("cash");
     setNum($("p1-cash"), minMan);
     var minChip = $("cash-min-chip");
     if (minChip) {
       minChip.setAttribute("data-cash", String(minMan));
-      minChip.textContent = "최소 " + (minMan % 1 ? minMan.toFixed(1).replace(/\.0$/, "") : minMan) + "만";
+      minChip.textContent = "최소 " + minMan + "만";
     }
 
     setNum($("p2-price"), s.price);
