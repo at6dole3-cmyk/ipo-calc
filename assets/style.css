@@ -725,3 +725,8 @@ body.ah-lock{overflow:hidden}
 .qa-answer p{margin:0;font-size:13.2px;line-height:1.6;color:var(--body);white-space:pre-wrap}
 .qa-empty{margin:6px 0;font-size:13px;color:var(--muted);line-height:1.6}
 #qaStatus.is-err{color:#c0392f;font-weight:700}
+@media(max-width:560px){
+  .tabs{gap:2px}
+  .tab{padding:8px 9px;font-size:12.5px}
+  .qa-grid{padding:14px 0 36px}
+}
