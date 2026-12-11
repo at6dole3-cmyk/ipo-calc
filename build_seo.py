@@ -394,9 +394,19 @@ PAGE_CSS = """<style>
 .ipo-faq p{margin:7px 0 0;font-size:13.2px;line-height:1.7;color:var(--body);word-break:keep-all}
 /* 좁은 화면에서 공모가 범위(8,000~11,000원)가 칸을 넘지 않게 */
 @media(max-width:430px){.ipo-main .cc-value{font-size:13px;letter-spacing:-.5px}.ipo-main .cc-sub{font-size:10.2px}
-  .ipo-tbl{font-size:11.5px}
-  .ipo-tbl th,.ipo-tbl td{padding:7px 4px;white-space:normal}
   .ipo-tbl td small{font-size:9.8px}}
+/* 좁은 화면: 표를 카드처럼 쌓아 가로 스크롤 없이 모든 칸을 보이게 한다 */
+@media(max-width:560px){
+  .ipo-tbl{display:block}
+  .ipo-tbl thead{display:none}
+  .ipo-tbl tbody{display:block}
+  .ipo-tbl tr{display:block;border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin:0 0 8px;background:#fbfcfe}
+  .ipo-tbl tr:last-child{margin-bottom:0}
+  .ipo-tbl th,.ipo-tbl td{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    border:0;padding:3px 0;text-align:right;white-space:normal;font-size:12.5px}
+  .ipo-tbl td::before{content:attr(data-label);flex:none;color:var(--muted);font-weight:700;font-size:11.5px}
+  .ipo-tbl td small{display:inline;margin-left:5px;font-size:10.5px}
+}
 .ipo-src{margin:12px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted)}
 .ipo-warn{background:#fff8ee;border:1px solid #f0e0b8;border-radius:12px;padding:12px 14px;
   font-size:12.8px;line-height:1.65;color:#7a5a12;margin:0 0 12px}
@@ -768,12 +778,12 @@ def stock_page(m, models, info):
         dbl_cell = ("+%s원" % won(r["dbl"]["net"])) if r["dbl"] and r["dbl"]["net"] >= 0 else ("%s원" % won(r["dbl"]["net"]) if r["dbl"] else "–")
         quad_cell = ("+%s원" % won(r["quad"]["net"])) if r["quad"] and r["quad"]["net"] >= 0 else ("%s원" % won(r["quad"]["net"]) if r["quad"] else "–")
         rows_html += (
-            "<tr><td>%s원<small>%s주 청약</small></td>"
-            "<td>%s원</td>"
-            "<td>%s주<small>균등 %s주 + 비례 %s주</small></td>"
-            "<td>%s원</td>"
-            '<td class="%s">%s<small>%s</small></td>'
-            '<td class="%s">%s<small>%s</small></td></tr>' % (
+            '<tr><td data-label="청약 자금">%s원<small>%s주 청약</small></td>'
+            '<td data-label="필요 증거금">%s원</td>'
+            '<td data-label="배정 예상">%s주<small>균등 %s주 + 비례 %s주</small></td>'
+            '<td data-label="환불금">%s원</td>'
+            '<td class="%s" data-label="따블(+100%%)">%s<small>%s</small></td>'
+            '<td class="%s" data-label="따따블(+300%%)">%s<small>%s</small></td></tr>' % (
                 won(r["cash"]), num(r["shares"]),
                 won(a["deposit"]),
                 num(a["totalRounded"]), num(a["equalEst"]), num(round(a["propExact"], 2)),
@@ -817,7 +827,7 @@ def stock_page(m, models, info):
                  ("배정 · 환불", mdtxt(m["refund"]), "미배정 증거금 반환"),
                  ("상장", inf.get("listing") or m["listen"] or "미정", "상장일 가격제한폭 공모가 60~400%")]
     for k, v, note in sched:
-        schedule_rows += "<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (e(k), e(v), e(note))
+        schedule_rows += '<tr><td data-label="단계">%s</td><td data-label="날짜">%s</td><td data-label="내용">%s</td></tr>' % (e(k), e(v), e(note))
 
     rating_note = inf.get("ratingNote") or ("수요예측 결과가 공시되면 매력도 등급을 매깁니다." if not m["withdrawn"] else "공모가 철회되어 등급을 매기지 않습니다.")
 

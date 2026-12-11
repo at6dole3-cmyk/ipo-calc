@@ -79,9 +79,19 @@
 .ipo-faq p{margin:7px 0 0;font-size:13.2px;line-height:1.7;color:var(--body);word-break:keep-all}
 /* 좁은 화면에서 공모가 범위(8,000~11,000원)가 칸을 넘지 않게 */
 @media(max-width:430px){.ipo-main .cc-value{font-size:13px;letter-spacing:-.5px}.ipo-main .cc-sub{font-size:10.2px}
-  .ipo-tbl{font-size:11.5px}
-  .ipo-tbl th,.ipo-tbl td{padding:7px 4px;white-space:normal}
   .ipo-tbl td small{font-size:9.8px}}
+/* 좁은 화면: 표를 카드처럼 쌓아 가로 스크롤 없이 모든 칸을 보이게 한다 */
+@media(max-width:560px){
+  .ipo-tbl{display:block}
+  .ipo-tbl thead{display:none}
+  .ipo-tbl tbody{display:block}
+  .ipo-tbl tr{display:block;border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin:0 0 8px;background:#fbfcfe}
+  .ipo-tbl tr:last-child{margin-bottom:0}
+  .ipo-tbl th,.ipo-tbl td{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    border:0;padding:3px 0;text-align:right;white-space:normal;font-size:12.5px}
+  .ipo-tbl td::before{content:attr(data-label);flex:none;color:var(--muted);font-weight:700;font-size:11.5px}
+  .ipo-tbl td small{display:inline;margin-left:5px;font-size:10.5px}
+}
 .ipo-src{margin:12px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted)}
 .ipo-warn{background:#fff8ee;border:1px solid #f0e0b8;border-radius:12px;padding:12px 14px;
   font-size:12.8px;line-height:1.65;color:#7a5a12;margin:0 0 12px}
@@ -276,7 +286,7 @@
       <div class="table-wrap">
         <table class="ipo-tbl">
           <thead><tr><th scope="col">단계</th><th scope="col">날짜</th><th scope="col">내용</th></tr></thead>
-          <tbody><tr><td>청약 시작</td><td>12/14(월)</td><td>삼성증권</td></tr><tr><td>청약 마감</td><td>12/15(화) 16:00</td><td>증거금 납입</td></tr><tr><td>배정 · 환불</td><td>12/17(목)</td><td>미배정 증거금 반환</td></tr><tr><td>상장</td><td>상장일 미정</td><td>상장일 가격제한폭 공모가 60~400%</td></tr></tbody>
+          <tbody><tr><td data-label="단계">청약 시작</td><td data-label="날짜">12/14(월)</td><td data-label="내용">삼성증권</td></tr><tr><td data-label="단계">청약 마감</td><td data-label="날짜">12/15(화) 16:00</td><td data-label="내용">증거금 납입</td></tr><tr><td data-label="단계">배정 · 환불</td><td data-label="날짜">12/17(목)</td><td data-label="내용">미배정 증거금 반환</td></tr><tr><td data-label="단계">상장</td><td data-label="날짜">상장일 미정</td><td data-label="내용">상장일 가격제한폭 공모가 60~400%</td></tr></tbody>
         </table>
       </div>
       <p class="ipo-p" style="margin-top:12px">청약 증거금은 <b>청약 주수 × 공모가 × 증거금률(50%)</b>입니다. 제논는 최소 20주부터 청약할 수 있어 <b>최소 증거금 122,000원</b>이 필요하고, 배정받지 못한 금액은 환불일 12/17(목)에 돌려받습니다. 일반청약자는 균등배정(최소 50%)과 비례배정으로 나눠 받으므로, 소액은 균등 몫이 사실상 전부입니다.</p>
@@ -291,7 +301,7 @@
             <th scope="col">청약 자금</th><th scope="col">필요 증거금</th><th scope="col">배정 예상</th>
             <th scope="col">환불금</th><th scope="col">따블</th><th scope="col">따따블</th>
           </tr></thead>
-          <tbody><tr><td>122,000원<small>20주 청약</small></td><td>122,000원</td><td>1주<small>균등 1주 + 비례 0.01주</small></td><td>109,800원</td><td class="plus">+9,834원<small>수익률 +69.3%</small></td><td class="plus">+33,868원<small>수익률 +238.5%</small></td></tr><tr><td>1,000,000원<small>160주 청약</small></td><td>976,000원</td><td>1주<small>균등 1주 + 비례 0.08주</small></td><td>963,800원</td><td class="plus">+9,834원<small>수익률 +69.3%</small></td><td class="plus">+33,868원<small>수익률 +238.5%</small></td></tr><tr><td>5,000,000원<small>800주 청약</small></td><td>4,880,000원</td><td>1주<small>균등 1주 + 비례 0.4주</small></td><td>4,867,800원</td><td class="plus">+9,834원<small>수익률 +69.3%</small></td><td class="plus">+33,868원<small>수익률 +238.5%</small></td></tr></tbody>
+          <tbody><tr><td data-label="청약 자금">122,000원<small>20주 청약</small></td><td data-label="필요 증거금">122,000원</td><td data-label="배정 예상">1주<small>균등 1주 + 비례 0.01주</small></td><td data-label="환불금">109,800원</td><td class="plus" data-label="따블(+100%)">+9,834원<small>수익률 +69.3%</small></td><td class="plus" data-label="따따블(+300%)">+33,868원<small>수익률 +238.5%</small></td></tr><tr><td data-label="청약 자금">1,000,000원<small>160주 청약</small></td><td data-label="필요 증거금">976,000원</td><td data-label="배정 예상">1주<small>균등 1주 + 비례 0.08주</small></td><td data-label="환불금">963,800원</td><td class="plus" data-label="따블(+100%)">+9,834원<small>수익률 +69.3%</small></td><td class="plus" data-label="따따블(+300%)">+33,868원<small>수익률 +238.5%</small></td></tr><tr><td data-label="청약 자금">5,000,000원<small>800주 청약</small></td><td data-label="필요 증거금">4,880,000원</td><td data-label="배정 예상">1주<small>균등 1주 + 비례 0.4주</small></td><td data-label="환불금">4,867,800원</td><td class="plus" data-label="따블(+100%)">+9,834원<small>수익률 +69.3%</small></td><td class="plus" data-label="따따블(+300%)">+33,868원<small>수익률 +238.5%</small></td></tr></tbody>
         </table>
       </div>
       <p class="ipo-src">공모가 12,200원, 균등배정 1주 가정, 경쟁률 1,000:1(경쟁률 미공표(1,000:1 가정)) · 청약 수수료 2,000원 · 매도 비용 1.5% 반영. 배정 주수는 사사오입 기준 예상치이며 실제 배정과 다를 수 있습니다. 따블은 공모가의 2배, 따따블은 4배로 매도했을 때의 순수익입니다. 경쟁률이 높으면 자금을 늘려도 비례 몫이 거의 붙지 않아 배정이 균등 1주에 머무를 수 있습니다.</p>
