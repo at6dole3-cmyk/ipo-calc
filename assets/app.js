@@ -232,10 +232,11 @@
     var thisBox = $("stock-chips-this");
     if (!thisBox) return;
     var thisHtml = "";
+    var deep = findStock(paramStock());   /* 상세 페이지에서 ?stock=으로 넘어온 종목 */
     (C.STOCKS || []).forEach(function (s) {
-      if (s.week !== "이번 주") return;   /* 계산기는 이번 주 종목만 보여 준다 */
+      if (s.week !== "이번 주" && !(deep && deep.id === s.id)) return;
       var title = s.name + " (" + s.start.slice(5).replace("-", "/") + "~" + s.end.slice(5).replace("-", "/") + (s.broker ? " · " + s.broker : "") + ")";
-      thisHtml += '<button type="button" class="chip" data-stock="' + esc(s.id) + '" title="' + esc(title) + '">' + esc(s.name) + '</button>';
+      thisHtml += '<button type="button" class="chip" data-stock="' + esc(s.id) + '" title="' + esc(title) + '">' + esc(s.name) + (s.week !== "이번 주" ? '<small>' + esc(s.week) + '</small>' : "") + "</button>";
     });
     thisBox.innerHTML = thisHtml || '<span class="wk-none">이번 주 청약 종목 없음</span>';
     syncStockBadges();
@@ -533,6 +534,12 @@
     return out;
   }
 
+  /* ?stock=<id> — 종목 상세 페이지(/ipo/<slug>/)에서 계산기로 넘어오는 딥링크 */
+  function paramStock() {
+    var m = /[?&]stock=([A-Za-z0-9_-]+)/.exec(location.search || "");
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
   /* ---------- 종목별 기업·공모 정보 (assets/ipo-info.js) ---------- */
   function infoFor(id) {
     var info = window.IPO_INFO;
@@ -630,6 +637,19 @@
     var updated = window.IPO_INFO && window.IPO_INFO.updated;
     foot.push("기준일 " + (updated || "--") + " · 발표 전 항목은 확정 공시 뒤 매일 08:25 갱신");
     $("cc-foot").textContent = foot.join(" · ");
+
+    /* 종목 상세 페이지(/ipo/<slug>/) 링크 — slug가 없으면 숨긴다 */
+    var detail = $("cc-detail-link");
+    if (detail) {
+      var slug = info && info.slug;
+      if (slug) {
+        detail.href = "ipo/" + slug + "/";
+        detail.textContent = s.name + " 종목 페이지 — 청약 일정·경쟁률·따블 수익표 →";
+        detail.hidden = false;
+      } else {
+        detail.hidden = true;
+      }
+    }
   }
 
   function fillTurnSide(prefix, s) {
@@ -1292,7 +1312,9 @@
   renderStockChips();
   renderMonth();
   setMode("cash");
-  selectStock("destin");
+  var deepStock = paramStock();
+  selectStock(deepStock && findStock(deepStock) ? deepStock : "destin");
+  if (deepStock && findStock(deepStock)) setTimeout(flashDash, 120);
   computeDeposit();
   computeProfit();
   computeTurn();

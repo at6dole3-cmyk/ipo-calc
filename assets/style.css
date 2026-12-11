@@ -695,22 +695,14 @@ body.ah-lock{overflow:hidden}
 }
 .ah-btn:focus-visible,.ah-x:focus-visible,.ah-card-x:focus-visible,.ah-ghost:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
 
-/* ===== 친구에게 공유하기 (share.js) ===== */
-.share-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0 2px}
-.share-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.28);
-  background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:700;font-size:13px;
-  padding:9px 15px;border-radius:999px;cursor:pointer;transition:.15s;-webkit-tap-highlight-color:transparent}
-.share-btn:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.45)}
-.share-btn:active{transform:scale(.98)}
-.share-btn:focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
-.share-btn .sh-emoji{font-size:14px;line-height:1}
-.share-note{font-size:11.5px;color:#9db0ca;letter-spacing:-.1px}
-.sh-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:var(--navy);color:#fff;
-  font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;
-  transition:.2s;z-index:140;box-shadow:0 8px 24px rgba(11,23,41,.3);max-width:calc(100% - 32px);text-align:center}
-.sh-toast.is-on{opacity:1;transform:translate(-50%,0)}
-@media(max-width:560px){.share-row{gap:7px}.share-note{flex:1 1 100%;font-size:11px}}
-@media(prefers-reduced-motion:reduce){.share-btn,.sh-toast{transition:none}}
+/* ===== 종목 상세 페이지 링크 · 푸터 종목 목록 ===== */
+.cc-detail{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:8px 12px;
+  border:1px solid #d8e5ff;background:#f2f7ff;border-radius:10px;color:var(--brand-d);
+  font-size:12.5px;font-weight:800;text-decoration:none;letter-spacing:-.2px}
+.cc-detail:hover{background:#e6efff;border-color:#bcd4ff}
+.foot-stocks{margin-top:8px}
+.foot-stocks-label{font-weight:800;color:#e2ebf7;margin-right:6px}
+.ot-chips .chip small{display:block;font-size:10px;font-weight:700;color:inherit;opacity:.7;letter-spacing:0}
 
 /* ===== 첫 화면 개편: 월간 일정 → 이번 주 계산기 ===== */
 .calc-hero{padding:20px 0 18px;scroll-margin-top:70px}

@@ -38,6 +38,9 @@ manifest.webmanifest  PWA 매니페스트 (이름·아이콘·standalone)
 sw.js                 패스스루 서비스 워커 (캐시 없음 — 배포 즉시 반영)
 qa-backend/Code.gs    게시판 서버 코드(Google Apps Script) · 배포방법.md
 robots.txt, sitemap.xml
+build_seo.py          종목별 SEO 페이지·sitemap 생성기 (python3 build_seo.py)
+ipo/index.html        종목 목록 + 12월 일정 요약 (자동 생성)
+ipo/<slug>/index.html 종목별 상세 페이지 (자동 생성)
 ```
 
 ## 홈 화면 바로가기 (PWA)
@@ -57,6 +60,20 @@ robots.txt, sitemap.xml
 값은 `assets/ipo-info.js`의 `window.IPO_INFO.stocks[종목 id]`만 고치면 됩니다. 주간·월간 달력은 같은 파일의 `calendar` 배열(`{ date, kind, name, id, note }`, kind는 청약시작·청약마감·환불·상장·수요예측·수요예측마감·확정공모가·철회)과 `month`로 그립니다. 계산기 종목이면 `id`에 종목 키를 넣어 배지 클릭으로 선택되게 하고, 철회 종목은 `withdrawn`에 남깁니다. 확정 공모가 `confirmed`, 기관 경쟁률 `instComp`, 의무보유확약 `lockup`, 일반 청약 최종 경쟁률 `retailComp`(마감 전 `null`)에 실제 공시 값을 넣고 `updated` 날짜를 바꿉니다. `retailComp`가 채워진 종목을 클릭하면 계산기의 예상 경쟁률에 그 값이 자동으로 들어갑니다. 발표 전 값은 추정하지 않고 `null`로 두어 '발표 예정'으로 표시합니다.
 
 **매력도 등급**(2026-12-11 추가): `rating`(1~5 정수, 발표 전 `null`), `ratingLabel`(화면 표기, 예 `"★★☆☆☆ (2/5 · 보수적)"`), `ratingNote`(한 줄 근거)를 같은 종목 안에 넣습니다. 기관 경쟁률·의무보유확약·유통물량·공모가 밴드 위치를 종합한 **보수적 5단계**이며, 기관 1,000:1 미만·일반 2,000:1 미만은 '뜨겁다'로 보지 않습니다. 색은 4~5점 붉은 계열 · 3점 보통(주황) · 1~2점 푸른 계열 · 발표 전 회색입니다. 수치가 바뀌면 `rating`·`ratingLabel`·`ratingNote`를 함께 고칩니다.
+
+## 종목별 SEO 페이지 (2026-12-12 추가)
+
+검색 유입을 위해 종목마다 정적 페이지를 따로 만듭니다. **손으로 고치지 말고** `python3 build_seo.py`로 다시 생성하세요(생성 파일은 `ipo/` 아래 전부).
+
+```
+python3 build_seo.py     # ipo/index.html · ipo/<slug>/index.html · sitemap.xml · robots.txt 재생성
+```
+
+- 주소: `https://at6dole3-cmyk.github.io/ipo-calc/ipo/<slug>/` — `dabio`(다비오) · `interx`(인터엑스) · `destinpower`(데스틴파워) · `xenon`(제논) · `mds-korea`(엠디에스코리아) · `pgti`(피지티) · `kte`(철회, noindex·sitemap 제외).
+- slug는 `assets/ipo-info.js`의 `slug` 값이며 **한 번 공개한 slug는 바꾸지 않습니다**(검색·외부 링크가 끊깁니다). 새 종목은 `slug`를 넣고 스크립트를 돌리면 페이지·sitemap에 자동으로 들어갑니다.
+- 각 페이지에는 확정 공모가·밴드·청약일·환불일·상장일·주관사·최소 증거금·기관/일반 경쟁률·의무보유확약·유통물량·매력도 등급과 근거, **따블(+100%)·따따블(+300%) 예상 수익표**(최소 증거금·100만·500만 원 기준), 「계산기 열기」 버튼(`../../?stock=<id>`)이 들어갑니다. 수치는 `assets/calc.js`와 같은 규칙(증거금률·사사오입·호가단위 올림·매도 1.5%)으로 파이썬에서 다시 계산합니다.
+- 구조화 데이터: 메인 `WebApplication`+`FAQPage`+`ItemList`, `/ipo/` `CollectionPage`+`BreadcrumbList`+`FAQPage`+`WebApplication`, 종목별 `Article`+`BreadcrumbList`+`FAQPage`+`WebApplication`. GA4·AdSense·네이버 소유권 확인 태그는 모든 페이지에 들어 있습니다.
+- 메인 계산기는 `?stock=<id>` 딥링크를 받습니다(예: `/?stock=xenon`). 종목 상세 페이지의 버튼이 이 주소로 연결되고, 계산기 카드 아래 「○○ 종목 페이지」 링크와 푸터 「종목별 청약 정보」가 상세 페이지로 이어 줍니다.
 
 ## 광고(AdSense) 준비
 
