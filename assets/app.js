@@ -81,8 +81,10 @@
   }
 
   /* ---------- 탭 ---------- */
-  var TAB_NAMES = ["deposit", "month", "profit", "turn", "guide"];
+  var TAB_NAMES = ["schedule", "profit", "turn", "guide", "qa"];
+  var TAB_ALIAS = { deposit: "schedule", month: "schedule" };
   function showTab(name) {
+    if (TAB_ALIAS[name]) name = TAB_ALIAS[name];
     qsa(".tab").forEach(function (t) {
       var on = t.getAttribute("data-tab") === name;
       t.classList.toggle("is-active", on);
@@ -95,6 +97,7 @@
     });
     if (name === "profit") computeProfit();
     if (name === "turn") computeTurn();
+    if (name === "qa" && window.IPO_QA) window.IPO_QA.load();
     if (location.hash.slice(1) !== name) {
       try { history.replaceState(null, "", "#" + name); } catch (e) { /* noop */ }
     }
@@ -226,17 +229,15 @@
   }
 
   function renderStockChips() {
-    var thisBox = $("stock-chips-this"), nextBox = $("stock-chips-next");
-    if (!thisBox && !nextBox) return;
-    var thisHtml = "", nextHtml = "";
+    var thisBox = $("stock-chips-this");
+    if (!thisBox) return;
+    var thisHtml = "";
     (C.STOCKS || []).forEach(function (s) {
+      if (s.week !== "이번 주") return;   /* 계산기는 이번 주 종목만 보여 준다 */
       var title = s.name + " (" + s.start.slice(5).replace("-", "/") + "~" + s.end.slice(5).replace("-", "/") + (s.broker ? " · " + s.broker : "") + ")";
-      var btn = '<button type="button" class="chip" data-stock="' + esc(s.id) + '" title="' + esc(title) + '">' + esc(s.name) + '</button>';
-      if (s.week === "다음 주") nextHtml += btn;
-      else thisHtml += btn;
+      thisHtml += '<button type="button" class="chip" data-stock="' + esc(s.id) + '" title="' + esc(title) + '">' + esc(s.name) + '</button>';
     });
-    if (thisBox) thisBox.innerHTML = thisHtml || '<span class="wk-none">이번 주 청약 종목 없음</span>';
-    if (nextBox) nextBox.innerHTML = nextHtml || '<span class="wk-none">다음 주 청약 종목 없음</span>';
+    thisBox.innerHTML = thisHtml || '<span class="wk-none">이번 주 청약 종목 없음</span>';
     syncStockBadges();
   }
 
@@ -329,43 +330,6 @@
       line.style.height = (h + 3) + "px";
       box.appendChild(line);
     });
-  }
-
-  /* 월간 달력 아래 주별 목록: 청약·상장·환불만 (수요예측·확정가·철회는 달력에서 뺀다) */
-  var MONTH_LIST_KINDS = { "청약시작": 1, "청약마감": 1, "상장": 1, "환불": 1 };
-
-  function renderMonthList(events, y, m) {
-    var box = $("month-list");
-    if (!box) return;
-    var start = new Date(Date.UTC(y, m - 1, 1));
-    var end = new Date(Date.UTC(y, m, 1));
-    var html = "", cursor = start, guard = 0;
-    while (cursor < end && guard++ < 8) {
-      var wEnd = sundayOf(cursor);
-      if (wEnd >= end) wEnd = new Date(end.getTime() - WEEK_MS);
-      var from = isoOf(cursor), to = isoOf(wEnd);
-      var rows = "", dCur = new Date(cursor.getTime());
-      while (dCur <= wEnd) {
-        var iso = isoOf(dCur);
-        var day = (EV_BY_DATE[iso] || []).filter(function (ev) { return MONTH_LIST_KINDS[ev.kind]; });
-        if (day.length) {
-          var lines = day.map(function (ev) {
-            return '<div class="ml-ev">' + evHTML(ev) +
-              (ev.note ? '<span class="ml-note">' + esc(ev.note) + '</span>' : "") + '</div>';
-          }).join("");
-          rows += '<div class="ml-row" id="day-' + iso + '">' +
-            '<div class="ml-date"><b>' + mdOf(dCur) + '</b><em>' + dateLabel(iso).wd + '</em></div>' +
-            '<div class="ml-evs">' + lines + '</div></div>';
-        }
-        dCur = new Date(dCur.getTime() + WEEK_MS);
-      }
-      if (rows) {
-        html += '<div class="ml-week"><h3>' + mdOf(cursor) + " ~ " + mdOf(wEnd) + '</h3>' + rows + '</div>';
-      }
-      cursor = new Date(wEnd.getTime() + WEEK_MS);
-    }
-    box.innerHTML = html || '<p class="hint">이 달에 등록된 일정이 없습니다.</p>';
-    syncStockBadges();
   }
 
   /* 월간 달력: 점 대신 「청약 기간 가로 막대」와 「상장 종목」을 종목명으로 그린다 */
@@ -462,8 +426,8 @@
     for (i = 0; i < 7; i++) {
       dt = addDays(ws, i); iso = isoOf(dt);
       isOut = dt.getUTCMonth() + 1 !== m;
-      html += '<button type="button" class="mc-dh' + (isOut ? " is-out" : "") + (i === 0 ? " is-sun" : "") + (i === 6 ? " is-sat" : "") +
-        (iso === todayIso ? " is-today" : "") + '" style="grid-column:' + (i + 1) + ';grid-row:1" data-day="' + iso + '" tabindex="-1">' + dt.getUTCDate() + '</button>';
+      html += '<span class="mc-dh' + (isOut ? " is-out" : "") + (i === 0 ? " is-sun" : "") + (i === 6 ? " is-sat" : "") +
+        (iso === todayIso ? " is-today" : "") + '" style="grid-column:' + (i + 1) + ';grid-row:1">' + dt.getUTCDate() + '</span>';
     }
     segs.forEach(function (sg) {
       var it = sg.item;
@@ -504,10 +468,7 @@
       html += monthWeekHTML(ws, m, items, todayIso);
     }
     grid.innerHTML = html;
-
-    var all = [];
-    Object.keys(EV_BY_DATE).forEach(function (k) { all = all.concat(EV_BY_DATE[k]); });
-    renderMonthList(all, y, m);
+    syncStockBadges();
   }
 
   function flashDash() {
@@ -527,18 +488,12 @@
   }
 
   function pickStock(id) {
-    var onCalc = !$("panel-deposit").hidden;
     selectStock(id);
-    if (!onCalc) {
-      showTab("deposit");
-      setTimeout(flashDash, 120);
-    } else {
-      setTimeout(flashDash, 20);
-    }
+    setTimeout(flashDash, 20);
   }
 
   function bindCalendar() {
-    ["stock-chips-this", "stock-chips-next"].forEach(function (id) {
+    ["stock-chips-this"].forEach(function (id) {
       var box = $(id);
       if (!box) return;
       box.addEventListener("click", function (e) {
@@ -548,36 +503,27 @@
         setTimeout(flashDash, 20);
       });
     });
-    ["month-list"].forEach(function (id) {
-      var box = $(id);
-      if (!box) return;
-      box.addEventListener("click", function (e) {
-        var btn = e.target.closest(".ev[data-stock]");
-        if (!btn) return;
-        pickStock(btn.getAttribute("data-stock"));
-      });
-    });
     var grid = $("month-grid");
     if (grid) {
       grid.addEventListener("click", function (e) {
         var bar = e.target.closest(".mc-bar[data-stock]");
-        if (bar) {
-          pickStock(bar.getAttribute("data-stock"), bar.getAttribute("data-day"));
-          return;
-        }
-        var cell = e.target.closest(".mc-dh[data-day]");
-        if (!cell) return;
-        var row = $("day-" + cell.getAttribute("data-day"));
-        if (!row) return;
-        row.classList.remove("is-hit");
-        void row.offsetWidth;
-        row.classList.add("is-hit");
-        setTimeout(function () { row.classList.remove("is-hit"); }, 1600);
-        row.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (!bar) return;
+        pickStock(bar.getAttribute("data-stock"));
       });
     }
     qsa("[data-goto]").forEach(function (b) {
-      b.addEventListener("click", function () { showTab(b.getAttribute("data-goto")); });
+      b.addEventListener("click", function (e) {
+        if (b.tagName === "A") e.preventDefault();
+        var target = b.getAttribute("data-goto");
+        var scroll = b.getAttribute("data-scroll");
+        showTab(target);
+        if (scroll) {
+          setTimeout(function () {
+            var box = qs(scroll);
+            if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 80);
+        }
+      });
     });
   }
 
@@ -685,6 +631,17 @@
     syncChipGroup("p1-min-chips", s.minUnit);
     syncChipGroup("p1-dep-chips", s.depositPct || 50);
     syncChipGroup("p1-eq-chips", 1);
+
+    /* 가용 자금 기본값 = 최소 청약 증거금 (예: 10주 × 6,000원 × 50% = 30,000원 → 3만 원) */
+    var minDeposit = C.depositFor(s.minUnit, s.price, s.depositPct || 50);
+    var minMan = Math.round(minDeposit / 1000) / 10;
+    if (mode !== "cash") setMode("cash");
+    setNum($("p1-cash"), minMan);
+    var minChip = $("cash-min-chip");
+    if (minChip) {
+      minChip.setAttribute("data-cash", String(minMan));
+      minChip.textContent = "최소 " + (minMan % 1 ? minMan.toFixed(1).replace(/\.0$/, "") : minMan) + "만";
+    }
 
     setNum($("p2-price"), s.price);
     setNum($("p2-fee"), s.fee);
@@ -1303,13 +1260,13 @@
   renderStockChips();
   renderMonth();
   setMode("cash");
-  selectStock("davio");
-  applyPreset(0);
+  selectStock("destin");
   computeDeposit();
   computeProfit();
   computeTurn();
 
   var hash = location.hash.slice(1);
+  if (TAB_ALIAS[hash]) hash = TAB_ALIAS[hash];
   if (TAB_NAMES.indexOf(hash) >= 0) showTab(hash);
 
   /* 예전 링크(#detail)로 들어오면 상세 영역을 펼쳐서 보여 준다 */
@@ -1324,6 +1281,7 @@
   /* 브라우저 뒤로·앞으로, 해시 직접 변경 */
   window.addEventListener("hashchange", function () {
     var h = location.hash.slice(1);
+    if (TAB_ALIAS[h]) h = TAB_ALIAS[h];
     if (TAB_NAMES.indexOf(h) < 0) return;
     var panel = $("panel-" + h);
     if (panel && !panel.hidden) return;
