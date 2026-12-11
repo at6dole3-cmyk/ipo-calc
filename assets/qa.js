@@ -1,6 +1,10 @@
 /* 공모주 청약 정보 — Q&A · 자유게시판 (프런트)
    글 저장·조회·삭제는 동주 님 구글 계정의 Apps Script 웹앱(QA_API)이 맡는다.
-   로그인 없이 add / list / del 세 가지 동작만 쓰고, 화면은 textContent로만 그려 XSS를 막는다. */
+   로그인 없이 add / list / del 세 가지 동작만 쓴다.
+
+   ※ Apps Script 웹앱은 POST 뒤 리디렉션된 응답을 브라우저가 읽지 못한다(405/HTML).
+     그래서 "보내고 → 목록을 다시 읽어 실제 반영 여부로 확인"하는 방식으로 처리한다.
+     화면은 textContent로만 그려 XSS를 막는다. */
 (function () {
   "use strict";
 
@@ -8,7 +12,6 @@
   var QA = { cat: "질문", filter: "all", items: [], loading: false, inited: false };
 
   function $(id) { return document.getElementById(id); }
-  function qsa(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -16,19 +19,7 @@
     return n;
   }
   function ready() { return QA_API && QA_API.indexOf("https://") === 0; }
-
-  var ERR = {
-    pw: "비밀번호가 맞지 않습니다.",
-    nopw: "비밀번호 없이 남긴 글은 운영자가 지웁니다.",
-    nf: "글을 찾지 못했습니다.",
-    spam: "스팸으로 판단되어 등록하지 않았습니다.",
-    short: "제목과 내용을 2자 이상 적어 주세요."
-  };
-  function errMsg(res) {
-    if (!res) return "처리하지 못했습니다.";
-    if (res.code && ERR[res.code]) return ERR[res.code];
-    return res.error || "처리하지 못했습니다.";
-  }
+  function key(it) { return String(it.title || "") + "\u0000" + String(it.body || ""); }
 
   function status(msg, isErr) {
     var p = $("qaStatus");
@@ -52,7 +43,34 @@
     return (dt.getMonth() + 1) + "월 " + dt.getDate() + "일";
   }
 
-  /* 목록 읽기 — fetch가 막히면 JSONP로 대신한다 */
+  /* ---------- 목록 읽기 ---------- */
+  function fetchItems() {
+    return fetch(QA_API + "?action=list&_=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return (d && d.items) || []; })
+      .catch(function () { return jsonpItems(); });
+  }
+
+  function jsonpItems() {
+    return new Promise(function (resolve) {
+      var name = "qaJsonp_" + Date.now() + Math.floor(Math.random() * 1000);
+      var s = document.createElement("script");
+      var settled = false;
+      function done(items) {
+        if (settled) return;
+        settled = true;
+        try { delete window[name]; } catch (e) { window[name] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+        resolve(items);
+      }
+      window[name] = function (data) { done((data && data.items) || []); };
+      s.onerror = function () { done(null); };
+      s.src = QA_API + "?action=list&callback=" + name + "&_=" + Date.now();
+      document.head.appendChild(s);
+      setTimeout(function () { done(null); }, 12000);
+    });
+  }
+
   function load() {
     var box = $("qaList");
     if (!box) return;
@@ -67,30 +85,11 @@
       box.innerHTML = "";
       box.appendChild(el("p", "qa-empty", "글을 불러오는 중…"));
     }
-    fetch(QA_API + "?action=list&_=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (data) { render(data && data.items ? data.items : []); })
-      .catch(function () { jsonp(); })
-      .then(function () { QA.loading = false; });
-  }
-
-  function jsonp() {
-    var name = "qaJsonp_" + Date.now() + Math.floor(Math.random() * 1000);
-    var s = document.createElement("script");
-    var settled = false;
-    function done(err, data) {
-      if (settled) return;
-      settled = true;
-      try { delete window[name]; } catch (e) { window[name] = undefined; }
-      if (s.parentNode) s.parentNode.removeChild(s);
-      if (err) fail();
-      else render(data && data.items ? data.items : []);
-    }
-    window[name] = function (data) { done(null, data); };
-    s.onerror = function () { done(new Error("network")); };
-    s.src = QA_API + "?action=list&callback=" + name + "&_=" + Date.now();
-    document.head.appendChild(s);
-    setTimeout(function () { done(new Error("timeout")); }, 12000);
+    fetchItems().then(function (items) {
+      QA.loading = false;
+      if (!items) { fail(); return; }
+      render(items);
+    });
   }
 
   function fail() {
@@ -164,16 +163,21 @@
     return art;
   }
 
-  /* 보내기 — fetch(JSON) 우선, 막히면 숨은 iframe 폼 전송 */
+  /* ---------- 보내기 (응답을 기다리지 않고 최대 6초에서 끊는다) ---------- */
   function send(payload) {
-    return fetch(QA_API, {
+    var req = fetch(QA_API, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload),
       redirect: "follow"
-    }).then(function (r) { return r.text(); }).then(function (t) {
-      try { return JSON.parse(t); } catch (e) { return { ok: true }; }
+    }).then(function (r) { return r.text(); }).then(function () {
+      return { ok: true };
     }).catch(function () { return formPost(payload); });
+
+    var timeout = new Promise(function (resolve) {
+      setTimeout(function () { resolve({ ok: true, unknown: true }); }, 6000);
+    });
+    return Promise.race([req, timeout]);
   }
 
   function formPost(payload) {
@@ -208,14 +212,19 @@
       }
       frame.onload = function () { done({ ok: true }); };
       try { f.submit(); } catch (e) { done({ ok: false, error: "전송하지 못했습니다." }); }
-      setTimeout(function () { done({ ok: true }); }, 9000);
+      setTimeout(function () { done({ ok: true, unknown: true }); }, 5000);
     });
   }
 
-  function reloadSoon() {
-    load();
-    setTimeout(load, 1600);
-    setTimeout(load, 4000);
+  /* 목록을 몇 번 다시 읽어 실제 반영을 확인한다 */
+  function poll(test, tries, gap) {
+    return fetchItems().then(function (items) {
+      if (items && test(items)) return items;
+      if (tries <= 1) return items;
+      return new Promise(function (res) { setTimeout(res, gap); }).then(function () {
+        return poll(test, tries - 1, gap);
+      });
+    });
   }
 
   function remove(it) {
@@ -224,14 +233,19 @@
     if (pw == null) return;
     pw = pw.replace(/\s+/g, "");
     if (!/^[0-9]{2,8}$/.test(pw)) { window.alert("숫자로 된 비밀번호를 입력해 주세요."); return; }
-    send({ action: "del", id: it.id, pw: pw }).then(function (res) {
-      if (res && res.ok) {
+    status("삭제하는 중…");
+    send({ action: "del", id: it.id, pw: pw }).then(function () {
+      return poll(function (items) {
+        return items.every(function (x) { return x.id !== it.id; });
+      }, 4, 1800);
+    }).then(function (items) {
+      var gone = (items || []).every(function (x) { return x.id !== it.id; });
+      render(items || QA.items);
+      if (gone) {
         status("삭제되었습니다.");
-        QA.items = QA.items.filter(function (x) { return x.id !== it.id; });
-        render(QA.items);
-        reloadSoon();
       } else {
-        window.alert(errMsg(res));
+        status("");
+        window.alert("삭제하지 못했습니다. 삭제용 비밀번호가 맞는지 확인해 주세요.\n(비밀번호 없이 쓴 글은 운영자가 지웁니다.)");
       }
     });
   }
@@ -250,25 +264,26 @@
     var btn = $("qaSubmit");
     btn.disabled = true;
     btn.textContent = "등록 중…";
+    status("등록하는 중…");
+    var want = key({ title: title, body: body });
     send({ action: "add", category: QA.cat, nickname: nick, title: title, body: body, pw: pw, hp: hp })
-      .then(function (res) {
-        if (res && res.ok === false) {
-          status(errMsg(res), true);
-          return;
+      .then(function () {
+        return poll(function (items) {
+          return items.some(function (x) { return key(x) === want; });
+        }, 4, 1800);
+      })
+      .then(function (items) {
+        var ok = (items || []).some(function (x) { return key(x) === want; });
+        if (ok) {
+          $("qaTitle").value = "";
+          $("qaBody").value = "";
+          $("qaPw").value = "";
+          counts();
+          status("등록되었습니다. 아래 목록에서 확인하세요.");
+          render(items);
+        } else {
+          status("등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.", true);
         }
-        $("qaTitle").value = "";
-        $("qaBody").value = "";
-        $("qaPw").value = "";
-        counts();
-        status("등록되었습니다. 아래 목록에서 확인하세요.");
-        if (res && res.id) {
-          QA.items.unshift({
-            id: res.id, at: Date.now(), category: QA.cat, nickname: nick,
-            title: title, body: body, answer: ""
-          });
-          render(QA.items);
-        }
-        reloadSoon();
       })
       .catch(function () { status("등록 중 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.", true); })
       .then(function () { btn.disabled = false; btn.textContent = "글 남기기"; });
