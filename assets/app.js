@@ -643,7 +643,8 @@
     $("cc-limit").textContent = info.limit ? "일반청약 한도 " + info.limit : "";
 
     var foot = [];
-    if (info.offerAmount) foot.push("공모 규모 " + eok(info.offerAmount) + " (밴드 상단)");
+    if (info.offerAmount) foot.push("공모 규모 " + eok(info.offerAmount) +
+      (typeof info.confirmed === "number" && info.confirmed > 0 ? " (확정가·공모 물량 기준)" : " (밴드 상단 기준)"));
     if (info.listing) foot.push(info.listing);
     var updated = window.IPO_INFO && window.IPO_INFO.updated;
     foot.push("기준일 " + (updated || "--") + " · 발표 전 항목은 확정 공시 뒤 매일 08:25 갱신");
