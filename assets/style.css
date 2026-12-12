@@ -556,6 +556,7 @@ span.mc-bar,span.mc-bar:hover{background:linear-gradient(180deg,#f1f5fd,#e8eef9)
 .upd-badge[data-tone="warn"] .ub-note{color:#8a5a06}
 .upd-badge[data-tone="none"]{border-color:var(--line);background:#f6f8fc}
 .upd-badge[data-tone="none"] .ub-k,.upd-badge[data-tone="none"] .ub-note{color:var(--muted)}
+.hero-sm .upd-badge{display:inline-flex;margin:12px 0 0}
 .fresh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
 .fresh-card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 12px;box-shadow:0 4px 14px rgba(14,32,58,.05)}
 .fresh-card[data-tone="now"]{border-top:3px solid var(--brand)}
