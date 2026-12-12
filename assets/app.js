@@ -536,14 +536,19 @@
     return best ? "다음 청약은 " + best.name + " (" + Fresh.md(best.subStart) + " 시작)" : "";
   }
   function nearestHint(model) {
-    var best = null, key = null, isListing = false;
+    var best = null, key = null;
+    /* 청약 마감을 먼저 본다 — 같은 날짜라면 상장보다 청약 마감이 더 급한 일정이다. */
     (model.all || []).forEach(function (it) {
-      if (it.subEnd && it.subEnd >= model.today && (!key || it.subEnd < key)) { key = it.subEnd; best = it; isListing = false; }
-      if (it.listingDate && it.listingDate >= model.today && (!key || it.listingDate < key)) { key = it.listingDate; best = it; isListing = true; }
+      if (it.subEnd && it.subEnd >= model.today && (!key || it.subEnd < key)) { key = it.subEnd; best = it; }
     });
+    if (!best) {
+      (model.all || []).forEach(function (it) {
+        if (it.listingDate && it.listingDate >= model.today && (!key || it.listingDate < key)) { key = it.listingDate; best = it; }
+      });
+    }
     if (!best) return "";
     var d = Fresh.diffDays(model.today, key);
-    return "가장 가까운 일정은 " + best.name + " " + Fresh.md(key) + (isListing ? " 상장" : " 청약 마감") +
+    return "가장 가까운 일정은 " + best.name + " " + Fresh.md(key) + (best.subEnd === key ? " 청약 마감" : " 상장") +
       " (" + (d === 0 ? "오늘" : "D-" + d) + ")";
   }
 
