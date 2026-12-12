@@ -516,7 +516,7 @@ def head(title, desc, keywords, canon, robots="index, follow", ld_blocks=(), ass
 <link rel="icon" href="{assets}icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" sizes="180x180" href="{assets}apple-touch-icon.png">
 <link rel="manifest" href="{assets.replace('assets/', '')}manifest.webmanifest">
-<link rel="stylesheet" href="{assets}style.css?v=27">
+<link rel="stylesheet" href="{assets}style.css?v=28">
 {PAGE_CSS}
 {ld}
 </head>"""
