@@ -219,37 +219,41 @@
     return res;
   }
 
-  /* ---------- 실제 공모주 일정 (2026-12-09 기준)
+  /* ---------- 실제 공모주 일정 (2026-12-12 기준)
      확정공모가가 공고되지 않은 종목은 희망밴드 상단으로 계산하고 bandTop 표시.
-     마더스제약(12/7)·이노보테라퓨틱스(12/4)는 공모 철회로 청약이 취소돼 목록에서 뺐다. */
+     마더스제약(12/7)·이노보테라퓨틱스(12/4)·KTE(12/10)는 공모 철회로 청약이 취소돼 목록에서 뺐다.
+     '이번 주 / 다음 주' 표시는 여기 적지 않는다 — 날짜(start·end)를 보고 assets/fresh.js가
+     오늘 기준으로 계산하므로, 날짜만 최신이면 목록도 자동으로 따라온다.
+     STOCKS_UPDATED_AT은 화면 기준일 배지의 보조 값이다(정본은 ipo-info.js의 updatedAt). */
+  var STOCKS_UPDATED_AT = "2026-12-12";
   var STOCKS = [
     {
-      id: "davio", name: "다비오", week: "이번 주", price: 10000, bandTop: false,
+      id: "davio", name: "다비오", price: 10000, bandTop: false,
       band: "12,300~16,600", minUnit: 10, minChecked: true, fee: 2000, depositPct: 50,
       broker: "대신증권", start: "2026-12-09", end: "2026-12-10", refund: "2026-12-14", listen: "상장 예정 12/18"
     },
     {
-      id: "interx", name: "인터엑스", week: "이번 주", price: 8000, bandTop: false,
+      id: "interx", name: "인터엑스", price: 8000, bandTop: false,
       band: "10,000~13,000", minUnit: 20, minChecked: true, fee: 2000, depositPct: 50,
       broker: "한국투자증권", start: "2026-12-09", end: "2026-12-10", refund: "2026-12-14", listen: "BNK투자증권은 최소 50주"
     },
     {
-      id: "destin", name: "데스틴파워", week: "이번 주", price: 6000, bandTop: false,
+      id: "destin", name: "데스틴파워", price: 6000, bandTop: false,
       band: "8,000~11,000", minUnit: 10, minChecked: true, fee: 2000, depositPct: 50,
       broker: "한국투자증권", start: "2026-12-11", end: "2026-12-14", refund: "2026-12-16", listen: "상장 예정 12/22"
     },
     {
-      id: "xenon", name: "제논", week: "다음 주", price: 12200, bandTop: true,
+      id: "xenon", name: "제논", price: 12200, bandTop: true,
       band: "9,700~12,200", minUnit: 20, minChecked: true, fee: 2000, depositPct: 50,
       broker: "삼성증권", start: "2026-12-14", end: "2026-12-15", refund: "2026-12-17", listen: ""
     },
     {
-      id: "mds", name: "엠디에스코리아", week: "다음 주", price: 11500, bandTop: true,
+      id: "mds", name: "엠디에스코리아", price: 11500, bandTop: true,
       band: "9,500~11,500", minUnit: 10, minChecked: false, fee: 2000, depositPct: 50,
       broker: "미래에셋증권", start: "2026-12-14", end: "2026-12-15", refund: "2026-12-17", listen: ""
     },
     {
-      id: "pgT", name: "피지티", week: "다음 주", price: 20000, bandTop: true,
+      id: "pgT", name: "피지티", price: 20000, bandTop: true,
       band: "18,000~20,000", minUnit: 10, minChecked: false, fee: 2000, depositPct: 50,
       broker: "한국투자증권", start: "2026-12-17", end: "2026-12-18", refund: "2026-12-22", listen: ""
     }
@@ -349,6 +353,7 @@
     stockPlan: stockPlan,
     STOCKS: STOCKS,
     PRESETS: PRESETS,
+    updatedAt: STOCKS_UPDATED_AT,
     won: won,
     shortWon: shortWon,
     shares: shares

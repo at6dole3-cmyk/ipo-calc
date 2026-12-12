@@ -236,14 +236,19 @@
   function renderStockChips() {
     var thisBox = $("stock-chips-this");
     if (!thisBox) return;
+    var today = isoOf(localToday());
     var thisHtml = "";
     var deep = findStock(paramStock());   /* 상세 페이지에서 ?stock=으로 넘어온 종목 */
     (C.STOCKS || []).forEach(function (s) {
-      if (s.week !== "이번 주" && !(deep && deep.id === s.id)) return;
+      /* 청약이 끝난 종목은 빼고, 남은 종목에 오늘 기준 라벨(청약 중·이번 주·다음 주)을 붙인다.
+         → 데이터 날짜만 갱신되면 목록도 자동으로 따라온다. */
+      var ph = window.Fresh ? Fresh.stockPhase(s, today) : "open";
+      if (ph === "closed" && !(deep && deep.id === s.id)) return;
+      var label = window.Fresh ? Fresh.stockLabel(s, today) : "";
       var title = s.name + " (" + s.start.slice(5).replace("-", "/") + "~" + s.end.slice(5).replace("-", "/") + (s.broker ? " · " + s.broker : "") + ")";
-      thisHtml += '<button type="button" class="chip" data-stock="' + esc(s.id) + '" title="' + esc(title) + '">' + esc(s.name) + (s.week !== "이번 주" ? '<small>' + esc(s.week) + '</small>' : "") + "</button>";
+      thisHtml += '<button type="button" class="chip" data-stock="' + esc(s.id) + '" title="' + esc(title) + '">' + esc(s.name) + (label ? '<small>' + esc(label) + '</small>' : "") + "</button>";
     });
-    thisBox.innerHTML = thisHtml || '<span class="wk-none">이번 주 청약 종목 없음</span>';
+    thisBox.innerHTML = thisHtml || '<span class="wk-none">청약 중·예정 종목 없음</span>';
     syncStockBadges();
   }
 
@@ -477,6 +482,101 @@
     syncStockBadges();
   }
 
+  /* ---------- 상단 최신성 요약: 마지막 업데이트 · 이번 주 · 마감 임박 · 다음 주 ----------
+     분류는 assets/fresh.js가 ipo-info.js의 일정 날짜만 보고 계산한다.
+     새벽 03:00 최신화로 날짜가 바뀌면 코드 수정 없이 그대로 따라온다. */
+  var FRESH_SRC = "출처: DART 전자공시 · 한국거래소 · 주관 증권사 공고 (38커뮤니케이션 참고)";
+
+  function updBadge(upd) {
+    var iso = upd && upd.iso ? upd.iso : null;
+    var tone = "none", note = "기준일을 확인하지 못했습니다";
+    if (iso) {
+      if (upd.future) {
+        tone = "warn";
+        note = "기준일이 오늘보다 뒤입니다 · 기기 날짜를 확인하세요";
+      } else if (upd.stale) {
+        tone = "warn";
+        note = upd.age + "일 지난 데이터 · 새벽 3시 자동 최신화를 확인하세요";
+      } else {
+        tone = "fresh";
+        note = upd.age === 0 ? "오늘 최신 · 매일 새벽 3시 자동 최신화" : "어제 기준 · 매일 새벽 3시 자동 최신화";
+      }
+    }
+    return {
+      tone: tone,
+      html: '<span class="ub-k">마지막 업데이트</span><b class="ub-d">' + esc(iso || "--") + '</b>' +
+        '<span class="ub-note">' + esc(note) + "</span>"
+    };
+  }
+
+  function fcItemHTML(it) {
+    var cls = "fi" + (it.urgent ? " is-urgent" : "");
+    var title = it.name + (it.status ? " · " + it.status : "") + (it.broker ? " · " + it.broker : "");
+    var inner = '<span class="fi-name">' + esc(it.name) + "</span>" +
+      '<span class="fi-price">' + esc(it.price || "공모가 확인 전") + "</span>" +
+      '<span class="fi-status">' + esc(it.status || "") + "</span>" +
+      '<span class="fi-meta">' + esc(it.broker || "") + "</span>";
+    if (it.id && findStock(it.id)) {
+      return '<button type="button" class="' + cls + ' is-tap" data-stock="' + esc(it.id) + '" title="' +
+        esc(title + " · 계산기에서 계산") + '">' + inner + "</button>";
+    }
+    if (it.slug) {
+      return '<a class="' + cls + '" href="ipo/' + esc(it.slug) + '/" title="' + esc(title) + '">' + inner + "</a>";
+    }
+    return '<span class="' + cls + ' is-plain" title="' + esc(title) + '">' + inner + "</span>";
+  }
+
+  /* 비어 있는 칸에 넣을 다음 일정 안내 */
+  function nextSubHint(model) {
+    var best = null;
+    (model.all || []).forEach(function (it) {
+      if (!it.subStart || it.subStart <= model.today) return;
+      if (!best || it.subStart < best.subStart) best = it;
+    });
+    return best ? "다음 청약은 " + best.name + " (" + Fresh.md(best.subStart) + " 시작)" : "";
+  }
+  function nearestHint(model) {
+    var best = null, key = null, isListing = false;
+    (model.all || []).forEach(function (it) {
+      if (it.subEnd && it.subEnd >= model.today && (!key || it.subEnd < key)) { key = it.subEnd; best = it; isListing = false; }
+      if (it.listingDate && it.listingDate >= model.today && (!key || it.listingDate < key)) { key = it.listingDate; best = it; isListing = true; }
+    });
+    if (!best) return "";
+    var d = Fresh.diffDays(model.today, key);
+    return "가장 가까운 일정은 " + best.name + " " + Fresh.md(key) + (isListing ? " 상장" : " 청약 마감") +
+      " (" + (d === 0 ? "오늘" : "D-" + d) + ")";
+  }
+
+  function renderFresh() {
+    var grid = $("fresh-grid");
+    if (!grid || !window.Fresh) return;
+    var model = Fresh.build(window.IPO_INFO, C.STOCKS, isoOf(localToday()));
+
+    var badge = $("upd-badge");
+    if (badge) {
+      var b = updBadge(model.updated);
+      badge.setAttribute("data-tone", b.tone);
+      badge.innerHTML = b.html;
+    }
+    var src = $("fresh-src");
+    if (src) src.textContent = FRESH_SRC;
+
+    function fill(id, list, emptyText, hint) {
+      var box = $(id);
+      if (!box) return;
+      var n = $(id + "-n");
+      if (n) n.textContent = String((list || []).length);
+      box.innerHTML = (list && list.length)
+        ? list.map(fcItemHTML).join("")
+        : '<p class="fc-empty">' + esc(emptyText) + "</p>" + (hint ? '<p class="fc-hint">' + esc(hint) + "</p>" : "");
+    }
+    fill("fc-this", model.thisWeek, "이번 주 청약·예정 종목 없음", nextSubHint(model));
+    fill("fc-urgent", model.urgent, "오늘·내일 청약 마감·상장 종목 없음", nearestHint(model));
+    fill("fc-next", model.nextWeek, "다음 주 청약 예정 종목 없음", nextSubHint(model));
+    var card = $("fresh-urgent-card");
+    if (card) card.classList.toggle("is-empty", !model.urgent.length);
+  }
+
   function flashDash() {
     var dash = qs(".dash");
     if (!dash) return;
@@ -499,11 +599,11 @@
   }
 
   function bindCalendar() {
-    ["stock-chips-this"].forEach(function (id) {
+    ["stock-chips-this", "fresh-grid"].forEach(function (id) {
       var box = $(id);
       if (!box) return;
       box.addEventListener("click", function (e) {
-        var btn = e.target.closest(".chip[data-stock]");
+        var btn = e.target.closest("[data-stock]");
         if (!btn) return;
         selectStock(btn.getAttribute("data-stock"));
         setTimeout(flashDash, 20);
@@ -1318,15 +1418,27 @@
   }
 
   /* ================= 초기 실행 ================= */
+  function defaultStockId() {
+    var today = isoOf(localToday());
+    var open = null, upcoming = null;
+    (C.STOCKS || []).forEach(function (s) {
+      var ph = window.Fresh ? Fresh.stockPhase(s, today) : "open";
+      if (ph === "open" && !open) open = s.id;
+      if (ph === "upcoming" && !upcoming) upcoming = s.id;
+    });
+    return open || upcoming || "destin";
+  }
+
   bindOneTouch();
   bindCalendar();
   applyConfirmedPrices();
   collectCalendar();
   renderStockChips();
   renderMonth();
+  renderFresh();
   setMode("cash");
   var deepStock = paramStock();
-  selectStock(deepStock && findStock(deepStock) ? deepStock : "destin");
+  selectStock(deepStock && findStock(deepStock) ? deepStock : defaultStockId());
   if (deepStock && findStock(deepStock)) setTimeout(flashDash, 120);
   computeDeposit();
   computeProfit();

@@ -34,6 +34,9 @@ ADSENSE_ID = "ca-pub-5570971405350442"
 NAVER_VERIFY = "09d8041209e323e316320c3d155a511f88853c1a"
 OG_IMAGE = SITE + "/assets/og-image.png?v=20261209"
 
+# 화면에 그대로 찍는 출처 표기 (index.html·app.js와 같은 문구)
+SRC_TEXT = "DART 전자공시 · 한국거래소 · 주관 증권사 공고 (38커뮤니케이션 참고)"
+
 # 영문 slug (GitHub Pages 경로). 없으면 id 소문자를 쓴다.
 SLUGS = {
     "davio": "dabio",
@@ -47,6 +50,31 @@ SLUGS = {
 NAME_FALLBACK = {"kte": "KTE"}
 
 TODAY = date.today()
+
+
+def stamp_of(info) -> str:
+    """데이터 기준일(마지막 업데이트). updatedAt → updated → 오늘 순으로 본다."""
+    return str((info or {}).get("updatedAt") or (info or {}).get("updated") or TODAY.isoformat())
+
+
+def upd_badge(info) -> str:
+    """첫 화면「마지막 업데이트」배지 — 2일 이상 지나면 주의(노랑) 톤."""
+    iso = stamp_of(info)
+    try:
+        age = (TODAY - date.fromisoformat(iso)).days
+    except ValueError:
+        age = None
+    if age is None:
+        tone, note = "none", "기준일 확인 필요"
+    elif age < 0:
+        tone, note = "warn", "기준일이 오늘보다 뒤입니다"
+    elif age >= 2:
+        tone, note = "warn", "%d일 지난 데이터 · 새벽 3시 자동 최신화를 확인하세요" % age
+    else:
+        tone = "fresh"
+        note = "오늘 최신 · 매일 새벽 3시 자동 최신화" if age == 0 else "어제 기준 · 매일 새벽 3시 자동 최신화"
+    return ('<p class="upd-badge" data-tone="%s"><span class="ub-k">마지막 업데이트</span>'
+            '<b class="ub-d">%s</b><span class="ub-note">%s</span></p>' % (tone, e(iso), e(note)))
 
 
 # ────────────────────────────────────────────────────────────
@@ -488,7 +516,7 @@ def head(title, desc, keywords, canon, robots="index, follow", ld_blocks=(), ass
 <link rel="icon" href="{assets}icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" sizes="180x180" href="{assets}apple-touch-icon.png">
 <link rel="manifest" href="{assets.replace('assets/', '')}manifest.webmanifest">
-<link rel="stylesheet" href="{assets}style.css?v=25">
+<link rel="stylesheet" href="{assets}style.css?v=26">
 {PAGE_CSS}
 {ld}
 </head>"""
@@ -865,6 +893,7 @@ def stock_page(m, models, info):
       <p class="eyebrow">{e(inf.get('market') or '공모주')} · {e('청약 ' + mdtxt(m['start']) + '~' + mdtxt(m['end']) if m['start'] else '공모 철회')}</p>
       <h1>{e(name)} 공모주 <span class="hl">청약 일정·공모가·경쟁률</span></h1>
       <p class="lead">{(e(price_label(m)) + ' · ' + '청약 ' + e(mdtxt(m['start'])) + '~' + e(mdtxt(m['end'])) + ' · 환불일 ' + e(mdtxt(m['refund'])) + ' · 주관사 ' + e(inf.get('brokers') or m['broker'])) if m['start'] else ('청약이 취소되었습니다 · 철회 전 공시 기준 · 주관사 ' + e(inf.get('brokers') or m['broker']))}</p>
+      {upd_badge(info)}
       <ul class="chips-stat">
         <li>청약 상태 <b>{e(status)}</b></li>
         <li>{'최소 증거금' if m['start'] else '희망 공모가'} <b>{(e(won(min_dep)) + '원') if m['start'] else e(inf.get('band') or '–')}</b></li>
@@ -887,7 +916,7 @@ def stock_page(m, models, info):
         </div>
         <p class="cc-rating-note">{e(rating_note)}</p>
       </div>
-      <p class="ipo-src">기준일 {e(info.get('updated') or TODAY.isoformat())} · 공모가·경쟁률·확약·유통물량은 DART 증권신고서·수요예측 결과 공시, 일정은 KIND 공모기업현황·38커뮤니케이션에서 확인한 값입니다. 정정 신고서에 따라 바뀔 수 있습니다.</p>
+      <p class="ipo-src">출처: {e(SRC_TEXT)} · 기준일 {e(stamp_of(info))} · 공모가·경쟁률·확약·유통물량은 DART 증권신고서·수요예측 결과 공시, 일정은 KIND 공모기업현황·38커뮤니케이션에서 확인한 값입니다. 정정 신고서에 따라 바뀔 수 있습니다.</p>
     </section>
 
     <section class="panel">
@@ -1097,6 +1126,7 @@ def list_page(models, info):
       <p class="eyebrow">{e(year)}년 {e(int(mon))}월 · 종목 {e(len(active))}개</p>
       <h1>공모주 청약 일정·종목 정보 <span class="hl">한눈에 정리</span></h1>
       <p class="lead">이번 달 청약 종목의 확정 공모가·경쟁률·최소 증거금·환불일·상장일과 매력도 등급을 모았습니다. 종목을 누르면 상세 페이지에서 따블·따따블 예상 수익표까지 볼 수 있습니다.</p>
+      {upd_badge(info)}
     </div>
   </div>
 
@@ -1104,7 +1134,7 @@ def list_page(models, info):
     <section class="panel">
       <h2 class="ipo-h2">{e(year)}년 {e(int(mon))}월 공모주 청약 종목</h2>
       <ul class="ipo-list">{cards}</ul>
-      <p class="ipo-src">기준일 {e(info.get('updated') or TODAY.isoformat())} · 공모가·경쟁률은 확정 공시 값, 확정 전 종목은 희망밴드 상단 예시값(표시 있음)입니다. 철회 종목은 목록에서 빼고 아래에 따로 적었습니다.</p>
+      <p class="ipo-src">출처: {e(SRC_TEXT)} · 기준일 {e(stamp_of(info))} · 공모가·경쟁률은 확정 공시 값, 확정 전 종목은 희망밴드 상단 예시값(표시 있음)입니다. 철회 종목은 목록에서 빼고 아래에 따로 적었습니다.</p>
     </section>
 
     <section class="panel">

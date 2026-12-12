@@ -41,7 +41,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/style.css?v=25">
+<link rel="stylesheet" href="assets/style.css?v=26">
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
@@ -133,6 +133,32 @@
       </div>
     </div>
 
+    <!-- ⓪ 최신성 요약: 마지막 업데이트 · 이번 주 청약 · 마감 임박 · 다음 주 예정
+         아래 내용은 assets/fresh.js가 일정 날짜로 매번 다시 계산해 채운다.
+         새벽 03:00 최신화가 날짜를 바꾸면 코드 수정 없이 자동으로 따라온다. -->
+    <div class="fresh-wrap">
+      <div class="wrap">
+        <p class="upd-badge" id="upd-badge" data-tone="fresh">
+          <span class="ub-k">마지막 업데이트</span><b class="ub-d">2026-12-12</b><span class="ub-note">오늘 최신 · 매일 새벽 3시 자동 최신화</span>
+        </p>
+        <div class="fresh-grid" id="fresh-grid">
+          <section class="fresh-card" data-tone="now" aria-label="이번 주 청약 종목">
+            <h2 class="fc-h"><span class="fc-ico" aria-hidden="true">🗓️</span>이번 주 청약<b class="fc-n" id="fc-this-n">–</b></h2>
+            <div class="fc-body" id="fc-this"><p class="fc-empty">일정을 불러오는 중…</p></div>
+          </section>
+          <section class="fresh-card" data-tone="urgent" id="fresh-urgent-card" aria-label="마감 임박 종목">
+            <h2 class="fc-h"><span class="fc-ico" aria-hidden="true">⏰</span>마감 임박<b class="fc-n" id="fc-urgent-n">–</b></h2>
+            <div class="fc-body" id="fc-urgent"><p class="fc-empty">일정을 불러오는 중…</p></div>
+          </section>
+          <section class="fresh-card" data-tone="next" aria-label="다음 주 예정 종목">
+            <h2 class="fc-h"><span class="fc-ico" aria-hidden="true">➡️</span>다음 주 예정<b class="fc-n" id="fc-next-n">–</b></h2>
+            <div class="fc-body" id="fc-next"><p class="fc-empty">일정을 불러오는 중…</p></div>
+          </section>
+        </div>
+        <p class="fresh-src" id="fresh-src">출처: DART 전자공시 · 한국거래소 · 주관 증권사 공고 (38커뮤니케이션 참고)</p>
+      </div>
+    </div>
+
     <div class="wrap month-wrap">
       <section class="panel month-card" aria-label="2026년 12월 달력">
         <div class="month-head">
@@ -149,6 +175,7 @@
       </section>
 
       <p class="month-note">일정은 DART 증권신고서·KIND 공모기업현황·38커뮤니케이션을 2026-12-12에 확인한 값입니다. 태석광학·씨아이에스케미칼·범한메카텍은 2027년 1~2월로 일정이 넘어가 12월 달력에서 뺐습니다. 정정 신고서에 따라 날짜가 바뀔 수 있으니 청약 전 주관사 공지를 확인하세요.</p>
+      <p class="src-line">출처: DART 전자공시 · 한국거래소 · 주관 증권사 공고 (38커뮤니케이션 참고)</p>
     </div>
 
     <!-- ② 계산기 : 이번 주 종목 -->
@@ -269,6 +296,7 @@
         </div>
 
         <p class="cc-foot" id="cc-foot"></p>
+        <p class="cc-src">출처: DART 전자공시 · 한국거래소 · 주관 증권사 공고 (38커뮤니케이션 참고)</p>
         <a class="cc-detail" id="cc-detail-link" href="ipo/destinpower/">데스틴파워 종목 페이지 — 청약 일정·경쟁률·따블 수익표 →</a>
         </div>
       </details>
@@ -803,10 +831,11 @@
 </div>
 <div class="ah-toast" id="ahToast" role="status" aria-live="polite"></div>
 
-<script src="assets/calc.js?v=6" defer></script>
-<script src="assets/ipo-info.js?v=6" defer></script>
+<script src="assets/calc.js?v=7" defer></script>
+<script src="assets/ipo-info.js?v=7" defer></script>
+<script src="assets/fresh.js?v=1" defer></script>
 <script src="assets/qa.js?v=2" defer></script>
-<script src="assets/app.js?v=22" defer></script>
+<script src="assets/app.js?v=23" defer></script>
 <script src="assets/shortcut.js?v=2" defer></script>
 </body>
 </html>
